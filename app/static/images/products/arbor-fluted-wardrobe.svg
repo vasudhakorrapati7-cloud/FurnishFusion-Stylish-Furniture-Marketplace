@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" fill="none">
+  <defs>
+    <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ECEAE4"/>
+      <stop offset="100%" stop-color="#DFDCD3"/>
+    </linearGradient>
+    <linearGradient id="floorGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#CFC9BE"/>
+      <stop offset="100%" stop-color="#A98967" stop-opacity="0.55"/>
+    </linearGradient>
+    <linearGradient id="sunBeam" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFDF7" stop-opacity="0.48"/>
+      <stop offset="65%" stop-color="#FFF9EB" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#FFF9EB" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="studioShadow" x="-15%" y="-10%" width="130%" height="135%">
+      <feDropShadow dx="8" dy="14" stdDeviation="11" flood-color="#231A12" flood-opacity="0.22"/>
+    </filter>
+    <filter id="plasterTex" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="2" seed="4" result="n"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.45  0 0 0 0 0.39  0 0 0 0 0.32  0 0 0 0.045 0" in="n"/>
+    </filter>
+  </defs>
+
+  <g id="studio-backdrop">
+    <rect width="800" height="460" fill="url(#wallGrad)"/>
+    <rect width="800" height="460" filter="url(#plasterTex)"/>
+    <rect y="448" width="800" height="12" fill="#E3D9CB"/>
+    <line x1="0" y1="448" x2="800" y2="448" stroke="#CFC3B2" stroke-width="1.5"/>
+    <rect y="460" width="800" height="140" fill="url(#floorGrad)"/>
+    <path d="M0 495 H800 M0 535 H800 M0 575 H800" stroke="#A98967" stroke-width="1" opacity="0.32"/>
+    <path d="M140 460 L90 600 M320 460 L295 600 M500 460 L515 600 M680 460 L725 600" stroke="#A98967" stroke-width="1" opacity="0.25"/>
+    <rect x="115" y="486" width="570" height="84" rx="12" fill="#EFE8DD" stroke="#D8CEBE" stroke-width="1.5" opacity="0.72"/>
+    <g opacity="0.85">
+      <path d="M58 460 V130 A62 62 0 0 1 182 130 V460 Z" fill="#FAF6EF" stroke="#D5C8B7" stroke-width="3"/>
+      <path d="M120 70 V460 M58 230 H182" stroke="#DFD4C4" stroke-width="2"/>
+      <ellipse cx="704" cy="466" rx="28" ry="8" fill="#8C7B69" opacity="0.25"/>
+      <path d="M686 462 L692 396 H716 L722 462 Z" fill="#D8CFC2" stroke="#B7AA98" stroke-width="1.5"/>
+      <path d="M704 396 Q685 335 662 308 M704 396 Q708 320 718 286 M704 396 Q730 342 748 318" stroke="#5A6B58" stroke-width="3" fill="none" stroke-linecap="round"/>
+    </g>
+    <polygon points="0,0 440,0 680,600 120,600" fill="url(#sunBeam)"/>
+  </g>
+
+  <g id="furniture-piece" transform="translate(120, 162) scale(1.16)" filter="url(#studioShadow)">
+    <ellipse cx="240" cy="302" rx="134" ry="14" fill="#D9CEBE" opacity="0.55"/>
+  <!-- Legs -->
+  <rect x="132" y="274" width="14" height="26" rx="3" fill="#9A7147"/>
+  <rect x="334" y="274" width="14" height="26" rx="3" fill="#9A7147"/>
+  <!-- Outer oak cabinet -->
+  <rect x="118" y="42" width="244" height="236" rx="8" fill="#C9A074" stroke="#9A7147" stroke-width="2.5"/>
+  <!-- 3 Fluted doors -->
+  <rect x="128" y="52" width="72" height="216" rx="4" fill="#D4AE83" stroke="#9A7147" stroke-width="1.5"/>
+  <rect x="204" y="52" width="72" height="216" rx="4" fill="#D4AE83" stroke="#9A7147" stroke-width="1.5"/>
+  <rect x="280" y="52" width="72" height="216" rx="4" fill="#D4AE83" stroke="#9A7147" stroke-width="1.5"/>
+  <!-- Fluted vertical lines -->
+  <g stroke="#B88E60" stroke-width="1.4">
+    <line x1="144" y1="58" x2="144" y2="262"/><line x1="160" y1="58" x2="160" y2="262"/><line x1="176" y1="58" x2="176" y2="262"/>
+    <line x1="220" y1="58" x2="220" y2="262"/><line x1="236" y1="58" x2="236" y2="262"/><line x1="252" y1="58" x2="252" y2="262"/>
+    <line x1="296" y1="58" x2="296" y2="262"/><line x1="312" y1="58" x2="312" y2="262"/><line x1="328" y1="58" x2="328" y2="262"/>
+  </g>
+  <!-- Brushed brass pulls -->
+  <rect x="191" y="140" width="4" height="36" rx="2" fill="#C79E50"/>
+  <rect x="209" y="140" width="4" height="36" rx="2" fill="#C79E50"/>
+  <rect x="285" y="140" width="4" height="36" rx="2" fill="#C79E50"/>
+  </g>
+</svg>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <filter id="acaciaGrain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.011 0.13" numOctaves="5" seed="58" result="noise"/>
+      <feColorMatrix type="matrix" values="0.36 0 0 0 0.42  0.22 0 0 0 0.27  0.12 0 0 0 0.16  0 0 0 0.45 0" in="noise"/>
+    </filter>
+    <linearGradient id="acaciaBase" x1="0" y1="0" x2="0.9" y2="1">
+      <stop offset="0%" stop-color="#B98758"/>
+      <stop offset="35%" stop-color="#8A5A36"/>
+      <stop offset="70%" stop-color="#C49565"/>
+      <stop offset="100%" stop-color="#6F4427"/>
+    </linearGradient>
+    <radialGradient id="acaciaLight" cx="35%" cy="35%" r="72%">
+      <stop offset="0%" stop-color="#FFF5E4" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#28150A" stop-opacity="0.3"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#acaciaBase)"/>
+  <path d="M0 90 Q240 135 490 85 T800 105" stroke="#5E381E" stroke-width="5" fill="none" opacity="0.45"/>
+  <path d="M0 245 Q270 205 560 265 T800 235" stroke="#D9AE80" stroke-width="5" fill="none" opacity="0.4"/>
+  <path d="M0 405 Q230 445 480 390 T800 420" stroke="#53311A" stroke-width="6" fill="none" opacity="0.45"/>
+  <rect width="800" height="600" filter="url(#acaciaGrain)"/>
+  <line x1="0" y1="298" x2="800" y2="298" stroke="#472814" stroke-width="2" opacity="0.5"/>
+  <rect width="800" height="600" fill="url(#acaciaLight)"/>
+</svg>

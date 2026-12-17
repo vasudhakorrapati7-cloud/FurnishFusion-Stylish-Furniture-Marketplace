@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" fill="none">
+  <defs>
+    <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F4EFE8"/>
+      <stop offset="100%" stop-color="#E8DFD3"/>
+    </linearGradient>
+    <linearGradient id="floorGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#DACCB9"/>
+      <stop offset="100%" stop-color="#8E6948" stop-opacity="0.55"/>
+    </linearGradient>
+    <linearGradient id="sunBeam" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFDF7" stop-opacity="0.48"/>
+      <stop offset="65%" stop-color="#FFF9EB" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#FFF9EB" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="studioShadow" x="-15%" y="-10%" width="130%" height="135%">
+      <feDropShadow dx="8" dy="14" stdDeviation="11" flood-color="#231A12" flood-opacity="0.22"/>
+    </filter>
+    <filter id="plasterTex" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="2" seed="10" result="n"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.45  0 0 0 0 0.39  0 0 0 0 0.32  0 0 0 0.045 0" in="n"/>
+    </filter>
+  </defs>
+
+  <g id="studio-backdrop">
+    <rect width="800" height="460" fill="url(#wallGrad)"/>
+    <rect width="800" height="460" filter="url(#plasterTex)"/>
+    <rect y="448" width="800" height="12" fill="#E3D9CB"/>
+    <line x1="0" y1="448" x2="800" y2="448" stroke="#CFC3B2" stroke-width="1.5"/>
+    <rect y="460" width="800" height="140" fill="url(#floorGrad)"/>
+    <path d="M0 495 H800 M0 535 H800 M0 575 H800" stroke="#8E6948" stroke-width="1" opacity="0.32"/>
+    <path d="M140 460 L90 600 M320 460 L295 600 M500 460 L515 600 M680 460 L725 600" stroke="#8E6948" stroke-width="1" opacity="0.25"/>
+    <rect x="115" y="486" width="570" height="84" rx="12" fill="#EFE8DD" stroke="#D8CEBE" stroke-width="1.5" opacity="0.72"/>
+    <g opacity="0.88">
+      <rect x="520" y="78" width="96" height="122" rx="2" fill="#FAF8F4" stroke="#B8A48D" stroke-width="3.5"/>
+      <rect x="636" y="78" width="96" height="122" rx="2" fill="#FAF8F4" stroke="#B8A48D" stroke-width="3.5"/>
+      <rect x="536" y="94" width="64" height="90" fill="#E6DDD0"/>
+      <rect x="652" y="94" width="64" height="90" fill="#E6DDD0"/>
+      <rect x="550" y="114" width="36" height="50" rx="18" fill="#3E3630" opacity="0.55"/>
+      <path d="M666 164 L684 114 L702 164 Z" fill="#55685A" opacity="0.55"/>
+    </g>
+    <polygon points="0,0 440,0 680,600 120,600" fill="url(#sunBeam)"/>
+  </g>
+
+  <g id="furniture-piece" transform="translate(120, 162) scale(1.16)" filter="url(#studioShadow)">
+    <ellipse cx="240" cy="288" rx="184" ry="17" fill="#D9CEBE" opacity="0.55"/>
+  <!-- Slatted oak headboard -->
+  <rect x="88" y="66" width="304" height="118" rx="8" fill="#C9A074" stroke="#9F774D" stroke-width="2"/>
+  <g stroke="#9F774D" stroke-width="3">
+    <line x1="126" y1="68" x2="126" y2="152"/>
+    <line x1="164" y1="68" x2="164" y2="152"/>
+    <line x1="202" y1="68" x2="202" y2="152"/>
+    <line x1="240" y1="68" x2="240" y2="152"/>
+    <line x1="278" y1="68" x2="278" y2="152"/>
+    <line x1="316" y1="68" x2="316" y2="152"/>
+    <line x1="354" y1="68" x2="354" y2="152"/>
+  </g>
+  <rect x="114" y="128" width="116" height="40" rx="12" fill="#FAF8F5" stroke="#D5CBBF" stroke-width="1.8"/>
+  <rect x="250" y="128" width="116" height="40" rx="12" fill="#FAF8F5" stroke="#D5CBBF" stroke-width="1.8"/>
+  <rect x="92" y="160" width="296" height="52" rx="10" fill="#F4EFE7" stroke="#D5CBBF" stroke-width="2"/>
+  <!-- Oak Storage Drawer Base -->
+  <rect x="84" y="212" width="312" height="62" rx="6" fill="#C3986B" stroke="#9A7148" stroke-width="2"/>
+  <rect x="98" y="222" width="136" height="42" rx="4" fill="#CEAA80" stroke="#9A7148" stroke-width="1.5"/>
+  <rect x="246" y="222" width="136" height="42" rx="4" fill="#CEAA80" stroke="#9A7148" stroke-width="1.5"/>
+  <rect x="150" y="232" width="32" height="5" rx="2.5" fill="#6E4B2E"/>
+  <rect x="298" y="232" width="32" height="5" rx="2.5" fill="#6E4B2E"/>
+  </g>
+</svg>

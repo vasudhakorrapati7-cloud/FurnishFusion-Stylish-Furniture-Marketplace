@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" fill="none">
+  <defs>
+    <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#EDEAE6"/>
+      <stop offset="100%" stop-color="#DFDBD4"/>
+    </linearGradient>
+    <linearGradient id="floorGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#CFC9BF"/>
+      <stop offset="100%" stop-color="#B79670" stop-opacity="0.55"/>
+    </linearGradient>
+    <linearGradient id="sunBeam" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFDF7" stop-opacity="0.48"/>
+      <stop offset="65%" stop-color="#FFF9EB" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#FFF9EB" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="studioShadow" x="-15%" y="-10%" width="130%" height="135%">
+      <feDropShadow dx="8" dy="14" stdDeviation="11" flood-color="#231A12" flood-opacity="0.22"/>
+    </filter>
+    <filter id="plasterTex" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="2" seed="27" result="n"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.45  0 0 0 0 0.39  0 0 0 0 0.32  0 0 0 0.045 0" in="n"/>
+    </filter>
+  </defs>
+
+  <g id="studio-backdrop">
+    <rect width="800" height="460" fill="url(#wallGrad)"/>
+    <rect width="800" height="460" filter="url(#plasterTex)"/>
+    <rect y="448" width="800" height="12" fill="#E3D9CB"/>
+    <line x1="0" y1="448" x2="800" y2="448" stroke="#CFC3B2" stroke-width="1.5"/>
+    <rect y="460" width="800" height="140" fill="url(#floorGrad)"/>
+    <path d="M0 495 H800 M0 535 H800 M0 575 H800" stroke="#B79670" stroke-width="1" opacity="0.32"/>
+    <path d="M140 460 L90 600 M320 460 L295 600 M500 460 L515 600 M680 460 L725 600" stroke="#B79670" stroke-width="1" opacity="0.25"/>
+    <rect x="115" y="486" width="570" height="84" rx="12" fill="#EFE8DD" stroke="#D8CEBE" stroke-width="1.5" opacity="0.72"/>
+    <g opacity="0.86">
+      <path d="M560 460 V140 A85 85 0 0 1 730 140 V460 Z" fill="#E6DDD0" opacity="0.7"/>
+      <ellipse cx="645" cy="468" rx="34" ry="9" fill="#6E5D4E" opacity="0.22"/>
+      <path d="M622 465 Q614 422 630 398 H660 Q676 422 668 465 Z" fill="#D5C8B8" stroke="#AD9D8A" stroke-width="1.5"/>
+      <path d="M645 398 Q632 346 616 324 M645 398 Q662 342 678 320" stroke="#55685A" stroke-width="2.5" fill="none"/>
+    </g>
+    <polygon points="0,0 440,0 680,600 120,600" fill="url(#sunBeam)"/>
+  </g>
+
+  <g id="furniture-piece" transform="translate(120, 162) scale(1.16)" filter="url(#studioShadow)">
+    <ellipse cx="240" cy="288" rx="164" ry="13" fill="#D9CEBE" opacity="0.4"/>
+  <rect x="92" y="106" width="296" height="18" rx="4" fill="#C9A276" stroke="#9A7049" stroke-width="2"/>
+  <rect x="92" y="198" width="296" height="18" rx="4" fill="#C9A276" stroke="#9A7049" stroke-width="2"/>
+  <rect x="126" y="62" width="38" height="44" rx="5" fill="#EAE2D6" stroke="#C5B8A6" stroke-width="1.5"/>
+  <rect x="176" y="72" width="16" height="34" rx="2" fill="#55685A"/>
+  <rect x="196" y="66" width="18" height="40" rx="2" fill="#A95C38"/>
+  <circle cx="316" cy="174" r="24" fill="#F4EFE7" stroke="#C9BCA8" stroke-width="2"/>
+  </g>
+</svg>

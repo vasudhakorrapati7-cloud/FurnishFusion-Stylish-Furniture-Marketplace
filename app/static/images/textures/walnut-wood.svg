@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <filter id="walnutGrain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.14" numOctaves="4" seed="11" result="noise"/>
+      <feColorMatrix type="matrix" values="0.24 0 0 0 0.24  0.14 0 0 0 0.14  0.09 0 0 0 0.08  0 0 0 0.45 0" in="noise" result="grain"/>
+    </filter>
+    <linearGradient id="walnutBase" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#5B3C28"/>
+      <stop offset="50%" stop-color="#472E1E"/>
+      <stop offset="100%" stop-color="#362115"/>
+    </linearGradient>
+    <radialGradient id="studioGlow" cx="35%" cy="35%" r="70%">
+      <stop offset="0%" stop-color="#FFF5E6" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#1A0F08" stop-opacity="0.35"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="600" fill="url(#walnutBase)"/>
+  <path d="M0 75 Q220 55 440 82 T800 72" stroke="#311E13" stroke-width="5" fill="none" opacity="0.45"/>
+  <path d="M0 165 Q280 190 520 155 T800 175" stroke="#6E4B34" stroke-width="4" fill="none" opacity="0.35"/>
+  <path d="M0 280 Q240 245 480 288 T800 265" stroke="#2B190F" stroke-width="6" fill="none" opacity="0.4"/>
+  <path d="M0 390 Q300 420 580 375 T800 400" stroke="#755038" stroke-width="3.5" fill="none" opacity="0.32"/>
+  <path d="M0 500 Q210 475 450 512 T800 492" stroke="#2D1B10" stroke-width="5" fill="none" opacity="0.45"/>
+  <rect width="800" height="600" filter="url(#walnutGrain)"/>
+  <line x1="0" y1="300" x2="800" y2="300" stroke="#24150C" stroke-width="2.5" opacity="0.55"/>
+  <rect width="800" height="600" fill="url(#studioGlow)"/>
+</svg>
