@@ -1,0 +1,292 @@
+{% extends "base.html" %}
+{% block title %}My Account — FurnishFusion{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;">
+    <div>
+      <span class="eyebrow">{{ t('nav_account') }} · {{ user.role|title }}</span>
+      <h1>{{ t('welcome_word') }}, {{ user.full_name }}</h1>
+      <p>{{ user.email }} · {{ t('active_membership_label') }}: <strong>{{ active_plan.name|tr }}</strong>
+        {% if subscription %} ({{ subscription.billing_cycle|title }}, {{ subscription.expiry_date[:10] }}){% endif %}
+      </p>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      {% if user.role == 'admin' %}
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-accent btn-sm">{{ t('account_admin_workspace') }}</a>
+      {% endif %}
+      <a href="{{ url_for('main.membership') }}" class="btn btn-outline btn-sm">{{ t('nav_membership') }}</a>
+      <a href="{{ url_for('ai.saved_designs_page') }}" class="btn btn-outline btn-sm">{{ t('design_history_word') }} ({{ saved_designs|length + ai_previews|length }})</a>
+      <form action="{{ url_for('auth.logout') }}" method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <button type="submit" class="btn btn-primary btn-sm">{{ t('nav_logout') }}</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="container" style="padding:24px 24px 68px;">
+  <nav class="account-quick-nav" aria-label="Account sections">
+    <a href="#profile" class="filter-chip is-active">{{ t('account_profile') }}</a>
+    <a href="#addresses" class="filter-chip">{{ t('account_addresses') }} ({{ addresses|length }})</a>
+    <a href="#language" class="filter-chip">{{ t('account_language') }} ({{ lang_meta.native }})</a>
+    <a href="{{ url_for('orders.order_history') }}" class="filter-chip">{{ t('nav_orders') }} ({{ orders|length }})</a>
+    <a href="{{ url_for('orders.track_orders') }}" class="filter-chip">{{ t('account_track') }}</a>
+    <a href="{{ url_for('orders.returns_and_refunds') }}" class="filter-chip">{{ t('account_returns') }}</a>
+    <a href="{{ url_for('cart.view_wishlist') }}" class="filter-chip">{{ t('nav_wishlist') }} ({{ wishlist_items|length }})</a>
+  </nav>
+
+  <div class="two-col-layout" style="padding:0;">
+    <div style="display:flex;flex-direction:column;gap:24px;">
+      <!-- Profile & Personal Information -->
+      <div class="panel-card" id="profile">
+        <h2 style="font-family:var(--font-serif);margin-top:0;">{{ t('account_profile') }}</h2>
+        <p style="color:var(--text-muted);font-size:0.88rem;margin-top:-6px;">
+          {{ t('account_personal_desc') }}
+        </p>
+        <form action="{{ url_for('auth.update_profile') }}" method="POST" class="form-stack">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div class="field-group">
+              <label for="full_name">{{ t('full_name') }}</label>
+              <input type="text" id="full_name" name="full_name" class="input-control" value="{{ user.full_name }}" required />
+            </div>
+            <div class="field-group">
+              <label for="email">{{ t('email_address') }}</label>
+              <input type="email" id="email" name="email" class="input-control" value="{{ user.email }}" required />
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div class="field-group">
+              <label for="phone">{{ t('phone_number') }}</label>
+              <input type="text" id="phone" name="phone" class="input-control" value="{{ user.phone or '' }}" placeholder="+91 98765 43210" />
+            </div>
+            <div class="field-group">
+              <label for="address">{{ t('primary_street') }}</label>
+              <input type="text" id="address" name="address" class="input-control" value="{{ user.address or '' }}" placeholder="18 Lavelle Road" />
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div class="field-group">
+              <label for="city">{{ t('city_label') }}</label>
+              <input type="text" id="city" name="city" class="input-control" value="{{ user.city or '' }}" />
+            </div>
+            <div class="field-group">
+              <label for="postal_code">{{ t('postal_code') }}</label>
+              <input type="text" id="postal_code" name="postal_code" class="input-control" value="{{ user.postal_code or '' }}" />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm" style="align-self:flex-start;">{{ t('save_personal_details') }}</button>
+        </form>
+      </div>
+
+      <!-- Manage Delivery Addresses -->
+      <div class="panel-card" id="addresses">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+          <h2 style="font-family:var(--font-serif);margin:0;">{{ t('account_addresses') }} ({{ addresses|length }})</h2>
+        </div>
+
+        {% if addresses %}
+          <div class="address-grid" style="margin-bottom:20px;">
+            {% for addr in addresses %}
+              <div class="address-card {% if addr.is_default %}is-default{% endif %}">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+                  <strong>{{ addr.label }} · {{ addr.recipient_name }}</strong>
+                  {% if addr.is_default %}
+                    <span class="order-status-pill status-confirmed">{{ t('default_badge') }}</span>
+                  {% endif %}
+                </div>
+                <p style="margin:0 0 8px;font-size:0.88rem;color:var(--text-secondary);">
+                  {{ addr.street_address }}<br />
+                  {{ addr.city }} {{ addr.postal_code }}{% if addr.phone %}<br />{{ addr.phone }}{% endif %}
+                </p>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  {% if not addr.is_default %}
+                    <form action="{{ url_for('auth.set_default_address', address_id=addr.address_id) }}" method="POST">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                      <button type="submit" class="btn btn-outline btn-sm">{{ t('set_default') }}</button>
+                    </form>
+                  {% endif %}
+                  <form action="{{ url_for('auth.delete_address', address_id=addr.address_id) }}" method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                    <button type="submit" class="btn btn-outline btn-sm" style="color:#8E2C1E;border-color:#E7C8C2;">{{ t('cart_remove') }}</button>
+                  </form>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:16px;">{{ t('no_saved_addresses') }}</p>
+        {% endif %}
+
+        <h3 style="font-family:var(--font-serif);font-size:1.25rem;margin:0 0 10px;">{{ t('add_new_address') }}</h3>
+        <form action="{{ url_for('auth.add_address') }}" method="POST" class="form-stack">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div class="field-group">
+              <label for="addr_label">{{ t('address_label') }}</label>
+              <input type="text" id="addr_label" name="label" class="input-control" value="Home" placeholder="Home / Office / Studio" required />
+            </div>
+            <div class="field-group">
+              <label for="addr_recipient">{{ t('recipient_name') }}</label>
+              <input type="text" id="addr_recipient" name="recipient_name" class="input-control" value="{{ user.full_name }}" required />
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div class="field-group">
+              <label for="addr_phone">{{ t('delivery_phone') }}</label>
+              <input type="text" id="addr_phone" name="phone" class="input-control" value="{{ user.phone or '' }}" placeholder="+91 98765 43210" />
+            </div>
+            <div class="field-group">
+              <label for="addr_postal">{{ t('postal_code') }}</label>
+              <input type="text" id="addr_postal" name="postal_code" class="input-control" required placeholder="560001" />
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:2fr 1fr;gap:12px;">
+            <div class="field-group">
+              <label for="addr_street">{{ t('street_apt') }}</label>
+              <input type="text" id="addr_street" name="street_address" class="input-control" required placeholder="42 Indiranagar 100ft Rd" />
+            </div>
+            <div class="field-group">
+              <label for="addr_city">{{ t('city_label') }}</label>
+              <input type="text" id="addr_city" name="city" class="input-control" required placeholder="Bengaluru" />
+            </div>
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;font-size:0.88rem;">
+            <input type="checkbox" name="is_default" value="1" />
+            {{ t('make_default_addr') }}
+          </label>
+          <button type="submit" class="btn btn-outline btn-sm" style="align-self:flex-start;">{{ t('save_delivery_address') }}</button>
+        </form>
+      </div>
+
+      <!-- My Orders & Order History -->
+      <div class="panel-card" id="my-orders">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap;">
+          <h2 style="font-family:var(--font-serif);margin:0;">{{ t('my_orders_history') }} ({{ orders|length }})</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a href="{{ url_for('orders.track_orders') }}" class="btn btn-outline btn-sm">{{ t('account_track') }}</a>
+            <a href="{{ url_for('orders.order_history') }}" class="btn btn-primary btn-sm">{{ t('open_my_orders') }} &rarr;</a>
+          </div>
+        </div>
+        {% if orders %}
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            {% for order in orders[:5] %}
+              <div style="border:1px solid var(--border);border-radius:12px;padding:16px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap;">
+                  <div>
+                    <strong>{{ order.order_number }}</strong>
+                    <span style="font-size:0.8rem;color:var(--text-muted);margin-left:6px;">{{ order.created_at[:10] }}</span>
+                  </div>
+                  <span class="order-status-pill status-{{ order.status|lower }}">{{ t('status_' + order.status) }}</span>
+                </div>
+                <p style="margin:0 0 8px;font-size:0.86rem;color:var(--text-muted);">
+                  {{ order.shipping_address }}, {{ order.city }} · {{ order.item_count }} · {{ order.payment_method|tr }} · {{ order.payment_status|tr }}
+                </p>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                  <strong>{{ order.total|currency }}</strong>
+                  <div style="display:flex;gap:12px;align-items:center;">
+                    <a href="{{ url_for('orders.order_detail', order_number=order.order_number) }}#order-timeline" style="color:var(--text-secondary);font-weight:600;font-size:0.86rem;">{{ t('track_order') }}</a>
+                    <a href="{{ url_for('orders.order_detail', order_number=order.order_number) }}" style="color:var(--accent);font-weight:600;font-size:0.88rem;">{{ t('view_details') }} &rarr;</a>
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p style="color:var(--text-muted);">{{ t('empty_orders_title') }}</p>
+          <a href="{{ url_for('products.shop') }}" class="btn btn-primary btn-sm">{{ t('explore_furniture_catalog') }}</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <aside style="display:flex;flex-direction:column;gap:24px;">
+      <!-- Track & Returns Quick Hub -->
+      <div class="panel-card">
+        <h2 style="font-family:var(--font-serif);margin-top:0;">{{ t('track_returns_hub') }}</h2>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;">
+          <a href="{{ url_for('orders.track_orders') }}" class="btn btn-outline btn-block btn-sm">{{ t('track_active_orders') }}</a>
+          <a href="{{ url_for('orders.returns_and_refunds') }}" class="btn btn-outline btn-block btn-sm">
+            {{ t('account_returns') }} ({{ cancelled_orders|length + return_requests|length }})
+          </a>
+        </div>
+        {% if cancelled_orders %}
+          <div style="font-size:0.84rem;color:var(--text-secondary);border-top:1px solid var(--border);padding-top:12px;">
+            <strong>{{ t('cancelled_refunds_title') }}:</strong>
+            {% for c in cancelled_orders[:2] %}
+              <div style="margin-top:6px;">
+                <strong>{{ c.order_number }}</strong>: {{ c.refund_status|tr }}
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Saved Wishlist -->
+      <div class="panel-card">
+        <h2 style="font-family:var(--font-serif);margin-top:0;">{{ t('saved_wishlist') }} ({{ wishlist_items|length }})</h2>
+        {% if wishlist_items %}
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            {% for item in wishlist_items[:4] %}
+              <a href="{{ url_for('products.product_detail', slug=item.slug) }}" style="display:flex;justify-content:space-between;align-items:center;padding:10px;border:1px solid var(--border);border-radius:10px;">
+                <div>
+                  <strong style="display:block;font-size:0.92rem;">{{ item.name|t_prod_name }}</strong>
+                  <span style="font-size:0.8rem;color:var(--text-muted);">{{ item.dimensions }}</span>
+                </div>
+                <strong>{{ item.price|currency }}</strong>
+              </a>
+            {% endfor %}
+          </div>
+          <a href="{{ url_for('cart.view_wishlist') }}" class="btn btn-outline btn-block btn-sm" style="margin-top:14px;">{{ t('open_full_wishlist') }}</a>
+        {% else %}
+          <p style="color:var(--text-muted);font-size:0.92rem;">{{ t('wishlist_empty_title') }}</p>
+          <a href="{{ url_for('products.shop') }}" class="btn btn-outline btn-sm">{{ t('nav_shop') }}</a>
+        {% endif %}
+      </div>
+
+      <!-- Change Language Preference -->
+      <div class="panel-card" id="language">
+        <h2 style="font-family:var(--font-serif);margin-top:0;">{{ t('account_language') }}</h2>
+        <p style="font-size:0.86rem;color:var(--text-muted);margin-top:-6px;">
+          <strong>{{ lang_meta.native }} ({{ lang_meta.name }})</strong> · {{ t('language_saved_note') }}
+        </p>
+        <form action="{{ url_for('auth.update_account_language') }}" method="POST" class="form-stack" data-lang-select-form>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <div class="field-group">
+            <label for="account_language">{{ t('preferred_language_label') }}</label>
+            <select id="account_language" name="language" class="input-control">
+              {% for lang in supported_languages %}
+                <option value="{{ lang.code }}" {% if lang.code == active_lang %}selected{% endif %}>
+                  {{ lang.native }} ({{ lang.name }})
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm">{{ t('save_changes') }}</button>
+        </form>
+      </div>
+
+      <!-- Change Password -->
+      <div class="panel-card">
+        <h2 style="font-family:var(--font-serif);margin-top:0;">{{ t('change_password') }}</h2>
+        <form action="{{ url_for('auth.change_password') }}" method="POST" class="form-stack">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <div class="field-group">
+            <label for="current_password">{{ t('current_password') }}</label>
+            <input type="password" id="current_password" name="current_password" class="input-control" required />
+          </div>
+          <div class="field-group">
+            <label for="new_password">{{ t('new_password') }}</label>
+            <input type="password" id="new_password" name="new_password" class="input-control" minlength="6" required />
+          </div>
+          <div class="field-group">
+            <label for="confirm_password">{{ t('confirm_new_password') }}</label>
+            <input type="password" id="confirm_password" name="confirm_password" class="input-control" minlength="6" required />
+          </div>
+          <button type="submit" class="btn btn-outline btn-sm">{{ t('update_password') }}</button>
+        </form>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

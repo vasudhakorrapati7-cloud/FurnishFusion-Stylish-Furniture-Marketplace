@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Server Error — FurnishFusion{% endblock %}
+
+{% block content %}
+<section class="container" style="padding:72px 24px;">
+  <div class="empty-state" style="max-width:560px;margin:0 auto;">
+    <span class="eyebrow">500</span>
+    <h1 style="font-family:var(--font-serif);margin:6px 0 12px;">{{ t('server_error_title') }}</h1>
+    <p style="color:var(--text-muted);">Our showroom encountered an unexpected error. Please try again or return to the homepage.</p>
+    <a href="{{ url_for('products.home') }}" class="btn btn-primary" style="margin-top:16px;">{{ t('return_home') }}</a>
+  </div>
+</section>
+{% endblock %}

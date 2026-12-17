@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% block title %}AI Home Stylist — FurnishFusion{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <span class="eyebrow">AI · {{ t('promo_03_tag') }}</span>
+    <h1>{{ t('nav_stylist') }}</h1>
+    <p>{{ t('ai_stylist_sub') }}</p>
+  </div>
+</section>
+
+<section class="container" style="padding:28px 24px 64px;">
+  <div class="ai-status-banner {{ 'ai-connected' if ai_status.configured else 'ai-local' }}">
+    <strong>AI Stylist Engine:</strong> {{ ai_status.message }}
+  </div>
+
+  <div class="two-col-layout" style="padding:0;">
+    <form method="POST" enctype="multipart/form-data" class="panel-card form-stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <h2 style="font-family:var(--font-serif);margin-top:0;">Room Styling Brief</h2>
+
+      <div class="field-group">
+        <label for="room_photo">Room Photograph (Optional, Stored Privately)</label>
+        <input type="file" id="room_photo" name="room_photo" accept=".png,.jpg,.jpeg,.webp" class="input-control" data-sample-rgb="stylistClientRgb" />
+        <input type="hidden" id="stylistClientRgb" name="client_rgb" value="" />
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="field-group">
+          <label for="room_type">Room Type</label>
+          <select id="room_type" name="room_type" class="input-control">
+            {% for rt in room_types %}
+              <option value="{{ rt }}" {% if form_data.room_type == rt %}selected{% endif %}>{{ rt|tr }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="style">{{ t('filter_style') }}</label>
+          <select id="style" name="style" class="input-control">
+            <option value="Any">{{ t('all_styles') }}</option>
+            {% for s in styles %}
+              <option value="{{ s }}" {% if form_data.style == s %}selected{% endif %}>{{ s|t_style }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="field-group">
+          <label for="color">{{ t('filter_colour') }}</label>
+          <select id="color" name="color" class="input-control">
+            <option value="">{{ t('all_colours') }}</option>
+            {% for c in colors %}
+              <option value="{{ c }}" {% if form_data.color == c %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="budget">{{ t('filter_max_price') }}</label>
+          <input type="number" id="budget" name="budget" min="0" step="1000" class="input-control" value="{{ form_data.budget }}" />
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label>{{ t('filter_category') }}</label>
+        <div class="checkbox-grid">
+          {% for cat in furniture_categories %}
+            <label class="checkbox-chip">
+              <input type="checkbox" name="categories" value="{{ cat }}" {% if cat in form_data.categories %}checked{% endif %} />
+              <span>{{ cat|t_cat }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">{{ t('promo_03_link') }}</button>
+    </form>
+
+    <div class="panel-card">
+      <h2 style="font-family:var(--font-serif);margin-top:0;">Curated Furniture Plan</h2>
+      {% if uploaded_record %}
+        <div style="margin-bottom:14px;">
+          <img src="{{ url_for('main.serve_private_upload', file_id=uploaded_record.file_id) }}" alt="Uploaded room" style="max-height:200px;border-radius:12px;border:1px solid var(--border);object-fit:cover;" />
+        </div>
+      {% endif %}
+
+      {% if result %}
+        {% if result.ai_room_notes %}
+          <div class="demo-box" style="margin-bottom:16px;">
+            <strong>AI Room Analysis:</strong> {{ result.ai_room_notes.lighting_note }} {{ result.ai_room_notes.layout_tip }}
+          </div>
+        {% endif %}
+
+        <div class="specs-grid" style="margin-bottom:18px;">
+          <div class="spec-box">
+            <span>Combined Estimated Cost</span>
+            <strong>{{ result.combined_cost|currency }}</strong>
+          </div>
+          <div class="spec-box">
+            <span>Budget Status</span>
+            <strong style="color:{{ 'var(--sage)' if result.within_budget else 'var(--accent)' }};">
+              {% if result.budget > 0 %}
+                {{ 'Under budget by ' ~ (result.budget_delta|currency) if result.within_budget else 'Over budget by ' ~ ((result.budget_delta * -1)|currency) }}
+              {% else %}
+                Flexible Budget
+              {% endif %}
+            </strong>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          {% for rec in result.recommendations %}
+            {% set p = rec.product %}
+            <div class="ai-result-card">
+              <img src="{{ media_url(p.image_key) }}" alt="{{ p.name }}" class="ai-result-thumb" />
+              <div style="flex:1;">
+                <span class="product-category">{{ p.category|t_cat }}</span>
+                <div style="display:flex;justify-content:space-between;gap:8px;">
+                  <a href="{{ url_for('products.product_detail', slug=p.slug) }}" style="font-weight:700;">{{ p.name|t_prod_name }}</a>
+                  <strong>{{ p.price|currency }}</strong>
+                </div>
+                <p style="margin:3px 0;font-size:0.84rem;color:var(--text-muted);">{{ p.dimensions }} · {{ p.material }}</p>
+                <ul class="reason-list">{% for r in rec.reasons %}<li>{{ r }}</li>{% endfor %}</ul>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+
+        {% if result.recommendations %}
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;">
+            <form action="{{ url_for('ai.save_design') }}" method="POST">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <input type="hidden" name="design_type" value="stylist" />
+              <input type="hidden" name="title" value="{{ result.room_type }} · {{ result.style }} Stylist Plan" />
+              <input type="hidden" name="room_type" value="{{ result.room_type }}" />
+              <input type="hidden" name="style" value="{{ result.style }}" />
+              <input type="hidden" name="budget" value="{{ result.budget }}" />
+              <input type="hidden" name="total_cost" value="{{ result.combined_cost }}" />
+              <input type="hidden" name="product_ids" value="{{ result.recommendations|map(attribute='product.product_id')|join(',') }}" />
+              <input type="hidden" name="preview_file_id" value="{{ uploaded_record.file_id if uploaded_record else '' }}" />
+              <button type="submit" class="btn btn-primary btn-sm">Save Recommendations</button>
+            </form>
+
+            <form action="{{ url_for('cart.add_collection_to_cart') }}" method="POST">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <input type="hidden" name="product_ids" value="{{ result.recommendations|map(attribute='product.product_id')|join(',') }}" />
+              <button type="submit" class="btn btn-outline btn-sm">Add All to Cart</button>
+            </form>
+          </div>
+        {% endif %}
+      {% else %}
+        <p style="color:var(--text-muted);">Choose your room type, design style, and furniture categories to generate a personalized catalog plan.</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

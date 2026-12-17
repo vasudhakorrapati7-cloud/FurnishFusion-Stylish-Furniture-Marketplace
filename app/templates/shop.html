@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+{% block title %}{{ section_label or 'Shop Furniture Catalog' }} — FurnishFusion{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <span class="eyebrow">{{ t('shop_eyebrow') }}</span>
+    <h1>{{ t('sec_' + active_section) if active_section else (active_category|t_cat if active_category and active_category != 'All' else t('shop_all_heading')) }}</h1>
+    <p>{{ t('shop_sub') }}</p>
+  </div>
+</section>
+
+<section class="container" id="catalog-search">
+  <!-- Shopping Sections Quick Pills -->
+  <div class="category-pills" style="margin:20px 0 10px;" aria-label="Curated shopping sections">
+    <a href="{{ url_for('products.shop') }}" class="cat-pill {% if not active_section and active_category in ('', 'All') %}active{% endif %}">{{ t('all_furniture') }}</a>
+    {% for sec_key, sec_name in shop_sections.items() %}
+      <a href="{{ url_for('products.shop', section=sec_key) }}" class="cat-pill {% if active_section == sec_key %}active{% endif %}">{{ t('sec_' + sec_key, sec_name) }}</a>
+    {% endfor %}
+  </div>
+
+  <div class="shop-controls">
+    <form action="{{ url_for('products.shop') }}" method="GET" class="filter-form filter-form-extended" id="shopFilterForm">
+      {% if active_section %}
+        <input type="hidden" name="section" value="{{ active_section }}" />
+      {% endif %}
+
+      <div class="field-group">
+        <label for="q">{{ t('search_btn') }} Furniture</label>
+        <div class="ff-search-input-wrap">
+          <input type="text" id="q" name="q" class="input-control" data-ff-search-input value="{{ active_query }}" placeholder="{{ t('search_placeholder') }}" />
+          <button type="button" class="ff-search-clear ff-search-clear-hero" data-ff-search-clear aria-label="{{ t('clear_search') }}" title="{{ t('clear_search') }}" {% if not active_query %}hidden{% endif %}>&times;</button>
+          <button type="button" class="ff-search-icon-action" data-camera-search-open aria-label="{{ t('camera_search') }}" title="{{ t('camera_search') }}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+              <circle cx="12" cy="13" r="4"/>
+            </svg>
+          </button>
+          <button type="button" class="ff-search-icon-action" data-voice-search-btn aria-label="{{ t('voice_search') }}" title="{{ t('voice_search') }}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+              <line x1="12" y1="19" x2="12" y2="23"/>
+              <line x1="8" y1="23" x2="16" y2="23"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="category">{{ t('filter_category') }}</label>
+        <select id="category" name="category" class="input-control">
+          <option value="All" {% if active_category == 'All' %}selected{% endif %}>{{ t('all_categories') }}</option>
+          {% for cat in furniture_categories %}
+            <option value="{{ cat }}" {% if active_category == cat %}selected{% endif %}>
+              {{ cat|t_cat }} ({{ category_counts.get(cat, 0) }})
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="wood_type">{{ t('filter_wood') }}</label>
+        <select id="wood_type" name="wood_type" class="input-control">
+          <option value="All" {% if active_wood_type == 'All' %}selected{% endif %}>{{ t('all_wood_types') }}</option>
+          {% for w in wood_types %}
+            <option value="{{ w }}" {% if active_wood_type == w %}selected{% endif %}>{{ w|t_wood }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="material">{{ t('filter_material') }}</label>
+        <select id="material" name="material" class="input-control">
+          <option value="All" {% if active_material == 'All' %}selected{% endif %}>{{ t('all_materials') }}</option>
+          {% for m in materials %}
+            <option value="{{ m }}" {% if active_material == m %}selected{% endif %}>{{ m }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="color">{{ t('filter_colour') }}</label>
+        <select id="color" name="color" class="input-control">
+          <option value="All" {% if active_color == 'All' %}selected{% endif %}>{{ t('all_colours') }}</option>
+          {% for c in colors %}
+            <option value="{{ c }}" {% if active_color == c %}selected{% endif %}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="brand">{{ t('filter_brand') }}</label>
+        <select id="brand" name="brand" class="input-control">
+          <option value="All" {% if active_brand == 'All' %}selected{% endif %}>{{ t('all_brands') }}</option>
+          {% for b in brands %}
+            <option value="{{ b }}" {% if active_brand == b %}selected{% endif %}>{{ b }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="style">{{ t('filter_style') }}</label>
+        <select id="style" name="style" class="input-control">
+          <option value="All" {% if active_style == 'All' %}selected{% endif %}>{{ t('all_styles') }}</option>
+          {% for s in styles %}
+            <option value="{{ s }}" {% if active_style == s %}selected{% endif %}>{{ s|t_style }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="size">{{ t('filter_size') }}</label>
+        <select id="size" name="size" class="input-control">
+          <option value="all" {% if active_size == 'all' %}selected{% endif %}>{{ t('all_sizes') }}</option>
+          <option value="compact" {% if active_size == 'compact' %}selected{% endif %}>{{ t('size_compact') }}</option>
+          <option value="medium" {% if active_size == 'medium' %}selected{% endif %}>{{ t('size_medium') }}</option>
+          <option value="large" {% if active_size == 'large' %}selected{% endif %}>{{ t('size_large') }}</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="availability">{{ t('filter_stock') }}</label>
+        <select id="availability" name="availability" class="input-control">
+          <option value="all" {% if active_availability == 'all' %}selected{% endif %}>{{ t('all_availability') }}</option>
+          <option value="in_stock" {% if active_availability == 'in_stock' %}selected{% endif %}>{{ t('stock_in') }}</option>
+          <option value="limited_stock" {% if active_availability == 'limited_stock' %}selected{% endif %}>{{ t('stock_limited') }}</option>
+          <option value="out_of_stock" {% if active_availability == 'out_of_stock' %}selected{% endif %}>{{ t('stock_out') }}</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="min_price">{{ t('filter_min_price') }}</label>
+        <input type="number" id="min_price" name="min_price" class="input-control" min="0" step="500" value="{{ active_min_price }}" placeholder="0" />
+      </div>
+
+      <div class="field-group">
+        <label for="max_price">{{ t('filter_max_price') }}</label>
+        <input type="number" id="max_price" name="max_price" class="input-control" min="500" step="500" value="{{ active_max_price }}" placeholder="Any" />
+      </div>
+
+      <div class="field-group">
+        <label for="sort">{{ t('filter_sort') }}</label>
+        <select id="sort" name="sort" class="input-control">
+          <option value="featured" {% if active_sort == 'featured' %}selected{% endif %}>{{ t('sort_featured') }}</option>
+          <option value="popularity" {% if active_sort == 'popularity' %}selected{% endif %}>{{ t('sort_popularity') }}</option>
+          <option value="price_asc" {% if active_sort == 'price_asc' %}selected{% endif %}>{{ t('sort_price_asc') }}</option>
+          <option value="price_desc" {% if active_sort == 'price_desc' %}selected{% endif %}>{{ t('sort_price_desc') }}</option>
+          <option value="newest" {% if active_sort == 'newest' %}selected{% endif %}>{{ t('sort_newest') }}</option>
+        </select>
+      </div>
+
+      <div style="display:flex;gap:8px;align-items:flex-end;">
+        <button type="submit" class="btn btn-primary btn-sm">{{ t('apply_filters') }}</button>
+        <a href="{{ url_for('products.shop') }}" class="btn btn-outline btn-sm">{{ t('reset_filters') }}</a>
+      </div>
+    </form>
+
+    <div class="category-pills" aria-label="Category quick filter">
+      <a href="{{ url_for('products.shop', q=active_query, sort=active_sort) }}" class="cat-pill {% if active_category in ('', 'All') and not active_section %}active{% endif %}">{{ t('all_categories') }}</a>
+      {% for cat in furniture_categories %}
+        <a
+          href="{{ url_for('products.shop', category=cat, q=active_query, sort=active_sort) }}"
+          class="cat-pill {% if active_category == cat %}active{% endif %}"
+        >{{ cat|t_cat }} ({{ category_counts.get(cat, 0) }})</a>
+      {% endfor %}
+    </div>
+
+    {% if recent_searches %}
+      <div class="recent-searches-row" id="recentSearchesRow">
+        <span style="font-size:0.8rem;color:var(--text-muted);font-weight:600;">{{ t('recent_searches') }}:</span>
+        {% for term in recent_searches %}
+          <a href="{{ url_for('products.shop', q=term) }}" class="recent-search-chip">{{ term }}</a>
+        {% endfor %}
+        <button type="button" class="btn-link-muted" id="clearRecentSearchesBtn">{{ t('clear_history') }}</button>
+      </div>
+    {% endif %}
+  </div>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:10px;">
+    <p style="margin:0;color:var(--text-muted);font-size:0.92rem;">
+      {{ t('showing_word') }} <strong>{{ products|length }}</strong> {{ t('of_word') }} <strong>{{ total_count }}</strong> {{ t('furniture_pieces') }}
+      {% if section_label %} · <strong>{{ t('sec_' + active_section, section_label) }}</strong>{% endif %}
+      {% if active_category and active_category != 'All' %} · {{ t('filter_category') }}: <strong>{{ active_category|t_cat }}</strong>{% endif %}
+      {% if active_wood_type and active_wood_type != 'All' %} · {{ t('filter_wood') }}: <strong>{{ active_wood_type|t_wood }}</strong>{% endif %}
+      {% if active_query %} · "{{ active_query }}"{% endif %}
+    </p>
+    <a href="{{ url_for('ai.smart_space_scanner') }}" class="btn btn-outline btn-sm">{{ t('check_fit_scanner') }} &rarr;</a>
+  </div>
+
+  {% if products %}
+    <div class="product-grid" style="padding-bottom:36px;">
+      {% for product in products %}
+        {% include "_product_card.html" %}
+      {% endfor %}
+    </div>
+
+    {% if total_pages > 1 %}
+      <nav class="pagination-bar" aria-label="Catalog pagination">
+        {% if page > 1 %}
+          <a class="btn btn-outline btn-sm" href="{{ url_for('products.shop', q=active_query, section=active_section, category=active_category, wood_type=active_wood_type, material=active_material, color=active_color, brand=active_brand, style=active_style, size=active_size, availability=active_availability, min_price=active_min_price, max_price=active_max_price, sort=active_sort, page=page-1) }}">&larr; Previous</a>
+        {% endif %}
+        <span style="font-size:0.9rem;color:var(--text-secondary);">Page <strong>{{ page }}</strong> of <strong>{{ total_pages }}</strong></span>
+        {% if page < total_pages %}
+          <a class="btn btn-outline btn-sm" href="{{ url_for('products.shop', q=active_query, section=active_section, category=active_category, wood_type=active_wood_type, material=active_material, color=active_color, brand=active_brand, style=active_style, size=active_size, availability=active_availability, min_price=active_min_price, max_price=active_max_price, sort=active_sort, page=page+1) }}">Next &rarr;</a>
+        {% endif %}
+      </nav>
+    {% endif %}
+  {% else %}
+    <div class="empty-state" style="margin-bottom:64px;">
+      <h2 style="font-family:var(--font-serif);margin-top:0;">{{ t('empty_shop_title') }}</h2>
+      <p style="color:var(--text-muted);">{{ t('empty_shop_desc') }}</p>
+      <a href="{{ url_for('products.shop') }}" class="btn btn-primary" style="margin-top:12px;">{{ t('show_all_furniture') }}</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

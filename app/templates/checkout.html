@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% block title %}Mock Checkout — FurnishFusion{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <span class="eyebrow">
+      {{ t('checkout_buy_now_eyebrow') if checkout_mode == 'buy_now' else t('checkout_sim_eyebrow') }}
+    </span>
+    <h1>{{ t('checkout_title') }}</h1>
+    <p>{{ t('checkout_sub') }}</p>
+  </div>
+</section>
+
+<section class="container">
+  <div class="two-col-layout">
+    <form action="{{ url_for('orders.place_order') }}" method="POST" class="panel-card" id="checkoutForm">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <input type="hidden" name="checkout_token" value="{{ checkout_token }}" />
+      <input type="hidden" name="checkout_mode" value="{{ checkout_mode or 'cart' }}" />
+      <h2 style="font-family:var(--font-serif);margin-top:0;">{{ t('shipping_and_payment') }}</h2>
+
+      {% if saved_addresses %}
+        <div class="field-group" style="margin-bottom:14px;">
+          <label for="selected_address_id">{{ t('saved_delivery_addrs') }}</label>
+          <select id="selected_address_id" name="selected_address_id" class="input-control">
+            {% for addr in saved_addresses %}
+              <option
+                value="{{ addr.address_id }}"
+                data-name="{{ addr.recipient_name }}"
+                data-street="{{ addr.street_address }}"
+                data-city="{{ addr.city }}"
+                data-postal="{{ addr.postal_code }}"
+                {% if default_address and addr.address_id == default_address.address_id %}selected{% endif %}
+              >
+                {{ addr.label }} — {{ addr.recipient_name }} ({{ addr.street_address }}, {{ addr.city }} {{ addr.postal_code }})
+              </option>
+            {% endfor %}
+            <option value="new">{{ t('enter_diff_addr') }}</option>
+          </select>
+        </div>
+      {% endif %}
+
+      <div class="form-stack">
+        <div class="field-group">
+          <label for="customer_name">{{ t('full_name') }}</label>
+          <input type="text" id="customer_name" name="customer_name" class="input-control" required value="{{ (default_address.recipient_name if default_address else (user.full_name if user else '')) }}" placeholder="Aarav Mehta" />
+        </div>
+
+        <div class="field-group">
+          <label for="customer_email">{{ t('email_delivery_conf') }}</label>
+          <input type="email" id="customer_email" name="customer_email" class="input-control" required value="{{ user.email if user else '' }}" placeholder="aarav@example.com" />
+        </div>
+
+        <div class="field-group">
+          <label for="shipping_address">{{ t('street_apt') }}</label>
+          <input type="text" id="shipping_address" name="shipping_address" class="input-control" required value="{{ (default_address.street_address if default_address else (user.address if user else '')) }}" placeholder="18 Lavelle Road" />
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+          <div class="field-group">
+            <label for="city">{{ t('city_label') }}</label>
+            <input type="text" id="city" name="city" class="input-control" required value="{{ (default_address.city if default_address else (user.city if user else '')) }}" placeholder="Bengaluru" />
+          </div>
+          <div class="field-group">
+            <label for="postal_code">{{ t('postal_code') }}</label>
+            <input type="text" id="postal_code" name="postal_code" class="input-control" required value="{{ (default_address.postal_code if default_address else (user.postal_code if user else '')) }}" placeholder="560001" />
+          </div>
+        </div>
+
+        {% if user %}
+          <label style="display:flex;align-items:center;gap:8px;font-size:0.86rem;color:var(--text-secondary);">
+            <input type="checkbox" name="save_address" value="1" />
+            {{ t('save_addr_book') }}
+          </label>
+        {% endif %}
+
+        <div class="field-group">
+          <label for="delivery_option">{{ t('delivery_service') }}</label>
+          <select id="delivery_option" name="delivery_option" class="input-control" data-checkout-mode="{{ checkout_mode or 'cart' }}">
+            <option value="standard" {% if delivery_option == 'standard' %}selected{% endif %}>
+              {{ t('delivery_standard') }}
+            </option>
+            <option value="priority" {% if delivery_option == 'priority' %}selected{% endif %}>
+              {{ t('delivery_priority') }}
+            </option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label>{{ t('select_payment_label') }}</label>
+          <div class="payment-options-grid" id="paymentMethodGroup">
+            {% set methods = [
+              ('Credit Card', t('pm_credit'), t('pm_credit_sub')),
+              ('Debit Card', t('pm_debit'), t('pm_debit_sub')),
+              ('UPI', t('pm_upi'), t('pm_upi_sub')),
+              ('Net Banking', t('pm_netbanking'), t('pm_netbanking_sub')),
+              ('Cash on Delivery (COD)', t('pm_cod'), t('pm_cod_sub'))
+            ] %}
+            {% for pm_val, pm_label, pm_sub in methods %}
+              <label class="payment-option-card {% if loop.first %}is-selected{% endif %}">
+                <input
+                  type="radio"
+                  name="payment_method"
+                  value="{{ pm_val }}"
+                  data-payment-label="{{ pm_label }}"
+                  {% if loop.first %}checked{% endif %}
+                />
+                <span>
+                  <strong>{{ pm_label }}</strong>
+                  <small>{{ pm_sub }}</small>
+                </span>
+              </label>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="field-group" id="sandboxOutcomeGroup">
+          <label for="sandbox_outcome">{{ t('sandbox_mode_label') }}</label>
+          <select id="sandbox_outcome" name="sandbox_outcome" class="input-control">
+            <option value="approve">{{ t('sandbox_approve') }}</option>
+            <option value="decline">{{ t('sandbox_decline') }}</option>
+          </select>
+        </div>
+
+        <div class="demo-box">
+          {{ t('checkout_notice') }}
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block" id="placeOrderBtn">{{ t('place_order') }}</button>
+      </div>
+    </form>
+
+    <aside class="panel-card" style="align-self:start;">
+      <h2 style="font-family:var(--font-serif);margin-top:0;">{{ t('order_summary') }}</h2>
+      <div style="display:flex;flex-direction:column;gap:14px;margin-bottom:18px;">
+        {% for item in cart_items %}
+          <div style="display:flex;justify-content:space-between;gap:12px;font-size:0.92rem;border-bottom:1px solid var(--border);padding-bottom:10px;">
+            <div>
+              <strong>{{ item.name|t_prod_name }}</strong>
+              <div style="color:var(--text-muted);font-size:0.82rem;">{{ item.selected_finish }} &times; {{ item.quantity }}</div>
+            </div>
+            <strong>{{ item.line_total|currency }}</strong>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="summary-row">
+        <span>{{ t('selected_payment') }}</span>
+        <strong id="summaryPaymentMethod">{{ t('pm_credit') }}</strong>
+      </div>
+      <div class="summary-row">
+        <span>{{ t('subtotal') }}</span>
+        <span>{{ totals.subtotal|currency }}</span>
+      </div>
+      {% if totals.discount_amount > 0 %}
+        <div class="summary-row" style="color:var(--sage);">
+          <span>{{ totals.tier_name|tr }} {{ t('member_discount') }}</span>
+          <span>-{{ totals.discount_amount|currency }}</span>
+        </div>
+      {% endif %}
+      <div class="summary-row">
+        <span>{{ t('gst') }}</span>
+        <span id="checkoutTax">{{ totals.tax_amount|currency }}</span>
+      </div>
+      <div class="summary-row">
+        <span>{{ t('delivery') }}</span>
+        <span id="checkoutDeliveryFee">{{ t('complimentary') if totals.shipping_fee == 0 else totals.shipping_fee|currency }}</span>
+      </div>
+      <div class="summary-row summary-total">
+        <span>{{ t('final_total') }}</span>
+        <span id="checkoutTotal">{{ totals.total|currency }}</span>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

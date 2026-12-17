@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Wishlist &amp; Saved Designs — FurnishFusion{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <span class="eyebrow">{{ t('saved_wishlist') }}</span>
+    <h1>{{ t('wishlist_title') }}</h1>
+    <p>{{ t('wishlist_empty_desc') }}</p>
+  </div>
+</section>
+
+<section class="container" style="padding:36px 0 64px;">
+  {% if wishlist_items %}
+    <div class="product-grid">
+      {% for product in wishlist_items %}
+        {% include "_product_card.html" %}
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h2 style="font-family:var(--font-serif);margin-top:0;">{{ t('wishlist_empty_title') }}</h2>
+      <p style="color:var(--text-muted);">{{ t('wishlist_empty_desc') }}</p>
+      <a href="{{ url_for('products.shop') }}" class="btn btn-primary" style="margin-top:12px;">{{ t('explore_furniture_catalog') }}</a>
+    </div>
+  {% endif %}
+
+  <div style="margin-top:42px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+    <div>
+      <h2 style="font-family:var(--font-serif);margin:0;">{{ t('footer_saved_designs') }}</h2>
+      <p style="color:var(--text-muted);margin:4px 0 0;">{{ saved_designs|length }} · {{ ai_previews|length }}</p>
+    </div>
+    <a href="{{ url_for('ai.saved_designs_page') }}" class="btn btn-outline">{{ t('design_history_word') }} &rarr;</a>
+  </div>
+</section>
+{% endblock %}

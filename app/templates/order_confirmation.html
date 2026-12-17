@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Order {{ order.order_number }} Confirmed — FurnishFusion{% endblock %}
+
+{% block content %}
+<section class="container" style="padding:52px 24px 72px;max-width:860px;">
+  <div class="panel-card" style="padding:38px;">
+    <span class="eyebrow" style="color:var(--sage);">{{ t('order_confirmed_badge') }} · {{ t('status_' + order.status) }}</span>
+    <h1 style="font-family:var(--font-serif);font-size:2.4rem;margin:6px 0 10px;">
+      {{ t('thank_you_word') }} {{ order.customer_name }}.
+    </h1>
+    <p style="color:var(--text-secondary);margin-top:0;">
+      <strong>{{ order.order_number }}</strong> · <strong>{{ order.customer_email }}</strong>
+    </p>
+
+    <div class="demo-box" style="margin:14px 0 20px;background:var(--sage-soft);border-color:#c6d5c9;">
+      <strong>{{ t('notification_status_label') }}:</strong> {{ notification_note }}
+    </div>
+
+    {% set steps = timeline_steps or ['Pending', 'Confirmed', 'Processing', 'Shipped', 'Delivered'] %}
+    {% set current_idx = steps.index(order.status) if order.status in steps else -1 %}
+    <div class="order-tracker" aria-label="Order tracking status">
+      {% if order.status == 'Cancelled' %}
+        <div class="tracker-cancelled"><strong>{{ t('status_Cancelled') }}</strong></div>
+      {% else %}
+        {% for st in steps %}
+          <div class="tracker-step {% if loop.index0 <= current_idx %}is-done{% endif %} {% if loop.index0 == current_idx %}is-current{% endif %}">
+            <span class="tracker-dot">{{ loop.index }}</span>
+            <span class="tracker-label">{{ t('status_' + st) }}</span>
+          </div>
+        {% endfor %}
+      {% endif %}
+    </div>
+
+    <div class="specs-grid" style="margin:24px 0;">
+      <div class="spec-box">
+        <span>{{ t('track_by_order_num') }}</span>
+        <strong>{{ order.order_number }}</strong>
+      </div>
+      <div class="spec-box">
+        <span>{{ t('payment_label') }}</span>
+        <strong>{{ (order.payment_method or 'Credit Card')|tr }} · {{ order.payment_status|tr }}</strong>
+      </div>
+      <div class="spec-box" style="grid-column: 1 / -1;">
+        <span>{{ t('delivery_address_label') }}</span>
+        <strong>{{ order.shipping_address }}, {{ order.city }} {{ order.postal_code }}</strong>
+      </div>
+    </div>
+
+    <h3 style="font-family:var(--font-serif);font-size:1.5rem;margin-bottom:12px;">{{ t('ordered_snapshot') }}</h3>
+    <div style="border-top:1px solid var(--border);margin-bottom:20px;">
+      {% for item in order['items'] %}
+        <div class="order-item-row">
+          <img src="{{ item.image_url }}" alt="{{ item.product_name|t_prod_name }}" class="order-item-thumb" />
+          <div class="order-item-info">
+            <strong>{{ item.product_name|t_prod_name }}</strong>
+            <div class="order-item-sub">{{ item.selected_finish }} &middot; {{ item.unit_price|currency }} &times; {{ item.quantity }}</div>
+          </div>
+          <strong class="order-item-total">{{ item.line_total|currency }}</strong>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="summary-row">
+      <span>{{ t('subtotal') }}</span>
+      <span>{{ order.subtotal|currency }}</span>
+    </div>
+    {% if order.discount_amount > 0 %}
+      <div class="summary-row" style="color:var(--sage);">
+        <span>{{ t('member_discount') }}</span>
+        <span>-{{ order.discount_amount|currency }}</span>
+      </div>
+    {% endif %}
+    {% if order.tax_amount is defined and order.tax_amount > 0 %}
+      <div class="summary-row">
+        <span>{{ t('gst') }}</span>
+        <span>{{ order.tax_amount|currency }}</span>
+      </div>
+    {% endif %}
+    <div class="summary-row">
+      <span>{{ t('delivery') }}</span>
+      <span>{{ t('complimentary') if order.shipping_fee == 0 else order.shipping_fee|currency }}</span>
+    </div>
+    <div class="summary-row summary-total">
+      <span>{{ t('final_total') }}</span>
+      <span>{{ order.total|currency }}</span>
+    </div>
+
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:26px;">
+      <a href="{{ url_for('orders.order_detail', order_number=order.order_number) }}" class="btn btn-primary">{{ t('view_order_details') }}</a>
+      <a href="{{ url_for('orders.order_history') }}" class="btn btn-outline">{{ t('nav_orders') }}</a>
+      <a href="{{ url_for('products.shop') }}" class="btn btn-outline">{{ t('continue_shopping') }}</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

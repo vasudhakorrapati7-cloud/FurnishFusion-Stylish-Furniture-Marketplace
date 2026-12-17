@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+{% block title %}Order {{ order.order_number }} Details — FurnishFusion{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;">
+    <div>
+      <span class="eyebrow">{{ t('view_order_details') }}</span>
+      <h1>{{ order.order_number }}</h1>
+      <p>{{ t('order_date_label') }}: {{ order.created_at[:16].replace('T', ' ') }} UTC</p>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <a href="{{ url_for('orders.order_history') }}" class="btn btn-outline btn-sm">{{ t('back_to_orders') }}</a>
+      <a href="{{ url_for('products.shop') }}" class="btn btn-primary btn-sm">{{ t('continue_shopping') }}</a>
+    </div>
+  </div>
+</section>
+
+<section class="container" style="padding:32px 24px 72px;max-width:980px;">
+  <div class="panel-card" id="order-timeline" style="margin-bottom:24px;">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;">
+      <h2 style="font-family:var(--font-serif);margin:0;">{{ t('order_status_timeline') }}</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <span class="order-status-pill status-{{ order.status|lower }}">{{ t('status_' + order.status) }}</span>
+        <span class="order-pay-pill">{{ order.payment_status|tr }}</span>
+      </div>
+    </div>
+
+    {% set current_idx = timeline_steps.index(order.status) if order.status in timeline_steps else -1 %}
+    <div class="order-tracker" aria-label="Order tracking status timeline">
+      {% if order.status == 'Cancelled' %}
+        <div class="tracker-cancelled"><strong>{{ t('status_Cancelled') }}</strong></div>
+      {% else %}
+        {% for st in timeline_steps %}
+          <div class="tracker-step {% if loop.index0 <= current_idx %}is-done{% endif %} {% if loop.index0 == current_idx %}is-current{% endif %}">
+            <span class="tracker-dot">{{ loop.index }}</span>
+            <span class="tracker-label">{{ t('status_' + st) }}</span>
+          </div>
+        {% endfor %}
+      {% endif %}
+    </div>
+
+    {% if order.status == 'Cancelled' %}
+      <div class="demo-box" style="margin:14px 0;background:#FFF5F3;border-color:#F2C9C2;color:#7A271A;">
+        <strong>{{ t('status_Cancelled') }}:</strong> {{ order.refund_status|tr }}
+        {% if order.refund_amount > 0 %} ({{ order.refund_amount|currency }}){% endif %}<br />
+        {{ t('reason_label') }}: <strong>{{ (order.cancel_reason or 'Customer request')|tr }}</strong>
+        {% if order.cancelled_at %} &middot; {{ order.cancelled_at[:16].replace('T', ' ') }} UTC{% endif %}
+      </div>
+    {% endif %}
+
+    {% if order.status_history %}
+      <h3 style="font-family:var(--font-serif);font-size:1.2rem;margin:18px 0 10px;">{{ t('status_update_log') }}</h3>
+      <div class="status-history-timeline">
+        {% for h in order.status_history %}
+          <div class="status-history-entry">
+            <span class="status-history-dot"></span>
+            <div style="flex:1;">
+              <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+                <strong>{{ t('status_' + h.status) }}</strong>
+                <span style="font-size:0.8rem;color:var(--text-muted);">{{ h.created_at[:19].replace('T', ' ') }} UTC</span>
+              </div>
+              <div style="font-size:0.88rem;color:var(--text-secondary);">{{ h.note }}</div>
+              <div style="font-size:0.78rem;color:var(--text-muted);">{{ h.changed_by }}</div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="two-col-layout">
+    <div style="display:flex;flex-direction:column;gap:24px;">
+      <div class="panel-card">
+        <h2 style="font-family:var(--font-serif);margin-top:0;">{{ t('ordered_snapshot') }} ({{ order.item_count }})</h2>
+
+        <div class="order-items-snapshot" style="margin-top:16px;">
+          {% for item in order['items'] %}
+            <div class="order-item-row">
+              <img src="{{ item.image_url }}" alt="{{ item.product_name|t_prod_name }}" class="order-item-thumb" />
+              <div class="order-item-info">
+                {% if item.product_slug %}
+                  <a href="{{ url_for('products.product_detail', slug=item.product_slug) }}" style="font-weight:700;color:var(--text-primary);">{{ item.product_name|t_prod_name }}</a>
+                {% else %}
+                  <strong>{{ item.product_name|t_prod_name }}</strong>
+                {% endif %}
+                <div class="order-item-sub">
+                  {{ t('cart_item_finish') }}: {{ item.selected_finish }}<br />
+                  {{ t('unit_price_label') }}: {{ item.unit_price|currency }} &times; {{ t('qty_label') }}: {{ item.quantity }}
+                </div>
+              </div>
+              <strong class="order-item-total">{{ item.line_total|currency }}</strong>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      {% if order.can_cancel %}
+        <div class="panel-card" id="cancel-order">
+          <h2 style="font-family:var(--font-serif);margin-top:0;color:#8E2C1E;">{{ t('cancel_order') }}</h2>
+          <p style="font-size:0.88rem;color:var(--text-secondary);margin-top:-4px;">
+            {{ t('status_' + order.status) }} &middot;
+            {{ ('Refunded (Demo Simulation)' if order.is_prepaid else 'No Refund Needed (COD)')|tr }}
+          </p>
+          <form
+            action="{{ url_for('orders.cancel_order', order_number=order.order_number) }}"
+            method="POST"
+            class="form-stack"
+            data-confirm-cancel-form="{{ order.order_number }}"
+          >
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <div class="field-group">
+              <label for="cancellation_reason">{{ t('select_cancel_reason') }}</label>
+              <select id="cancellation_reason" name="cancellation_reason" class="input-control" required>
+                <option value="">{{ t('choose_reason') }}</option>
+                {% for r in cancel_reasons %}
+                  <option value="{{ r }}">{{ r|tr }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="cancellation_notes">{{ t('additional_notes_opt') }}</label>
+              <input type="text" id="cancellation_notes" name="cancellation_notes" class="input-control" placeholder="..." />
+            </div>
+            <label style="display:flex;align-items:center;gap:8px;font-size:0.88rem;">
+              <input type="checkbox" name="confirm_cancel" value="1" required />
+              {{ t('confirm_cancel_checkbox') }} ({{ order.order_number }})
+            </label>
+            <button type="submit" class="btn btn-sm" style="align-self:flex-start;background:#8E2C1E;color:#fff;border-color:#8E2C1E;">
+              {{ t('confirm_cancellation') }}
+            </button>
+          </form>
+        </div>
+      {% elif order.status != 'Cancelled' %}
+        <div class="panel-card">
+          <h3 style="font-family:var(--font-serif);margin-top:0;">{{ t('cancel_order') }}</h3>
+          <p style="margin:0;font-size:0.9rem;color:var(--text-muted);">{{ order.cancel_block_reason }}</p>
+        </div>
+      {% endif %}
+
+      {% if order.can_request_return %}
+        <div class="panel-card" id="return-request">
+          <h2 style="font-family:var(--font-serif);margin-top:0;">{{ t('account_returns') }}</h2>
+          <form action="{{ url_for('orders.request_return', order_number=order.order_number) }}" method="POST" class="form-stack">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <div class="field-group">
+              <label for="return_reason">{{ t('reason_label') }}</label>
+              <select id="return_reason" name="return_reason" class="input-control" required>
+                <option value="">{{ t('choose_reason') }}</option>
+                {% for r in return_reasons %}
+                  <option value="{{ r }}">{{ r|tr }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="return_details">{{ t('additional_notes_opt') }}</label>
+              <input type="text" id="return_details" name="return_details" class="input-control" placeholder="..." />
+            </div>
+            <button type="submit" class="btn btn-outline btn-sm" style="align-self:flex-start;">{{ t('submit_return') }}</button>
+          </form>
+        </div>
+      {% elif order.return_requests %}
+        <div class="panel-card">
+          <h3 style="font-family:var(--font-serif);margin-top:0;">{{ t('return_requests_title') }}</h3>
+          {% for ret in order.return_requests %}
+            <p style="margin:0;font-size:0.9rem;">
+              <strong>{{ ret.return_id }}</strong> · {{ ret.status|tr }} · {{ t('reason_label') }}: {{ ret.reason|tr }}
+            </p>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    <aside class="panel-card" style="align-self:start;">
+      <h2 style="font-family:var(--font-serif);margin-top:0;">{{ t('payment_shipping_summary') }}</h2>
+
+      <div class="specs-grid" style="grid-template-columns:1fr;margin-bottom:18px;">
+        <div class="spec-box">
+          <span>{{ t('full_name') }}</span>
+          <strong>{{ order.customer_name }} ({{ order.customer_email }})</strong>
+        </div>
+        <div class="spec-box">
+          <span>{{ t('delivery_address_label') }}</span>
+          <strong>{{ order.shipping_address }}, {{ order.city }} {{ order.postal_code }}</strong>
+        </div>
+        <div class="spec-box">
+          <span>{{ t('payment_label') }}</span>
+          <strong>{{ order.payment_method|tr }}</strong>
+        </div>
+        <div class="spec-box">
+          <span>{{ t('payment_label') }}</span>
+          <strong>{{ order.payment_status|tr }}</strong>
+        </div>
+        {% if order.status == 'Cancelled' %}
+          <div class="spec-box">
+            <span>{{ t('account_returns') }}</span>
+            <strong>{{ order.refund_status|tr }}</strong>
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="summary-row">
+        <span>{{ t('subtotal') }}</span>
+        <span>{{ order.subtotal|currency }}</span>
+      </div>
+      {% if order.discount_amount > 0 %}
+        <div class="summary-row" style="color:var(--sage);">
+          <span>{{ t('member_discount') }}</span>
+          <span>-{{ order.discount_amount|currency }}</span>
+        </div>
+      {% endif %}
+      <div class="summary-row">
+        <span>{{ t('gst') }}</span>
+        <span>{{ order.tax_amount|currency }}</span>
+      </div>
+      <div class="summary-row">
+        <span>{{ t('delivery') }} ({{ order.delivery_option|title|tr }})</span>
+        <span>{{ t('complimentary') if order.shipping_fee == 0 else order.shipping_fee|currency }}</span>
+      </div>
+      <div class="summary-row summary-total">
+        <span>{{ t('final_total') }}</span>
+        <span>{{ order.total|currency }}</span>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:20px;">
+        <a href="{{ url_for('orders.order_confirmation', order_number=order.order_number) }}" class="btn btn-outline btn-block btn-sm">{{ t('view_receipt') }}</a>
+        <a href="{{ url_for('orders.returns_and_refunds') }}" class="btn btn-outline btn-block btn-sm">{{ t('account_returns') }}</a>
+        <a href="{{ url_for('products.shop') }}" class="btn btn-primary btn-block btn-sm">{{ t('continue_shopping') }}</a>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

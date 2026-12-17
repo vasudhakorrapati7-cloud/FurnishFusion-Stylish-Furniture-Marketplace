@@ -1,0 +1,15 @@
+[Unit]
+Description=FurnishFusion Gunicorn Application Server
+After=network.target
+
+[Service]
+User=ec2-user
+Group=ec2-user
+WorkingDirectory=/opt/furnishfusion
+EnvironmentFile=/etc/furnishfusion/furnishfusion.env
+ExecStart=/opt/furnishfusion/.venv/bin/gunicorn -c deploy/ec2/gunicorn.conf.py wsgi:application
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

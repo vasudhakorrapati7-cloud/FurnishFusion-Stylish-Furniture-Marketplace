@@ -1,0 +1,366 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} — FurnishFusion{% endblock %}
+
+{% block content %}
+<div class="container">
+  <nav class="breadcrumb" aria-label="Breadcrumb">
+    <a href="{{ url_for('products.home') }}">Home</a>
+    <span>/</span>
+    <a href="{{ url_for('products.shop', category=product.category) }}">{{ product.category }}</a>
+    <span>/</span>
+    <span style="color:var(--text-primary);font-weight:500;">{{ product.name }}</span>
+  </nav>
+
+  <div class="detail-grid">
+    <div class="detail-gallery-wrap">
+      <div class="detail-gallery" id="detailGallery" data-swipe-gallery>
+        <div class="detail-gallery-track" id="detailGalleryTrack">
+          {% for g in product.gallery_items %}
+            <div class="detail-gallery-slide" data-slide-index="{{ loop.index0 }}" data-slide-caption="{{ g.caption }}">
+              <img
+                src="{{ g.url }}"
+                alt="{{ g.kind }} — {{ product.name }}"
+                {% if loop.first %}loading="eager" fetchpriority="high"{% else %}loading="lazy"{% endif %}
+                decoding="async"
+              />
+            </div>
+          {% endfor %}
+        </div>
+        {% if product.gallery_items and product.gallery_items|length > 1 %}
+          <button type="button" class="gallery-arrow gallery-prev" id="galleryPrevBtn" aria-label="Previous product image">&#8249;</button>
+          <button type="button" class="gallery-arrow gallery-next" id="galleryNextBtn" aria-label="Next product image">&#8250;</button>
+          <span class="gallery-counter-pill" id="detailGalleryCounter">1 / {{ product.gallery_items|length }}</span>
+        {% endif %}
+        <span class="gallery-caption-pill" id="detailMainCaption">Product View — {{ product.name }}</span>
+      </div>
+
+      {% if product.gallery_items %}
+        <div class="gallery-thumbs" role="list" aria-label="Product gallery views">
+          {% for g in product.gallery_items %}
+            <button
+              type="button"
+              class="gallery-thumb-btn {% if loop.first %}is-active{% endif %}"
+              data-gallery-index="{{ loop.index0 }}"
+              data-gallery-src="{{ g.url }}"
+              data-gallery-caption="{{ g.caption }}"
+            >
+              <img src="{{ g.url }}" alt="{{ g.kind }} — {{ product.name }}" loading="lazy" decoding="async" />
+              <span>{{ g.kind }}</span>
+            </button>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="detail-info">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span class="product-category">{{ product.category|t_cat }} · {{ product.wood_type|t_wood }}</span>
+        <span class="product-category" style="color:var(--text-muted);">{{ product.brand }}</span>
+        {% if product.badge %}
+          <span class="product-badge" style="position:static;">{{ product.badge|tr }}</span>
+        {% endif %}
+        {% if product.is_sample %}
+          <span style="background:var(--bg-warm);color:var(--text-secondary);padding:3px 10px;border-radius:999px;font-size:0.75rem;font-weight:600;">{{ 'Demo Catalogue Data'|tr }}</span>
+        {% endif %}
+      </div>
+
+      <h1>{{ product.name|t_prod_name }}</h1>
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0;">
+        <span class="stock-pill {{ product.stock_badge_class }}">{{ product.stock_status|t_stock }}</span>
+        {% if rating_summary.total_count > 0 %}
+          <a href="#reviewsSection" style="color:var(--text-primary);font-size:0.92rem;font-weight:600;display:inline-flex;align-items:center;gap:6px;">
+            <span class="orange-star" aria-hidden="true">&#9733;</span>
+            {% if active_lang == 'te' %}
+              <span>{{ "%.1f"|format(rating_summary.avg_rating) }} / 5 ({{ rating_summary.total_count }} సమీక్షలు)</span>
+            {% elif rating_summary.sample_count == 0 %}
+              <span>{{ "%.1f"|format(rating_summary.avg_rating) }} ({{ rating_summary.total_count }} verified review{{ 's' if rating_summary.total_count != 1 else '' }})</span>
+            {% else %}
+              <span>{{ "%.1f"|format(rating_summary.avg_rating) }} / 5 ({{ rating_summary.total_count }} review{{ 's' if rating_summary.total_count != 1 else '' }})</span>
+            {% endif %}
+          </a>
+        {% else %}
+          <span style="color:var(--text-muted);font-size:0.9rem;">{{ t('no_customer_reviews_yet') }}</span>
+        {% endif %}
+      </div>
+
+      <div class="detail-price-row">
+        <span class="detail-price">{{ product.price|currency }}</span>
+        {% if product.has_discount %}
+          <span class="price-original" style="font-size:1.05rem;">{{ product.original_price|currency }}</span>
+          <span style="background:var(--accent-soft);color:var(--accent);padding:3px 10px;border-radius:999px;font-size:0.8rem;font-weight:700;">
+            {{ t('detail_save_pct') }} {{ product.discount_percent }}%
+          </span>
+        {% endif %}
+      </div>
+
+      <p style="color:var(--text-secondary);line-height:1.7;">{{ product|t_prod_desc('full') }}</p>
+
+      <div class="specs-grid">
+        <div class="spec-box">
+          <span>{{ t('detail_dims_label') }}</span>
+          <strong>{{ product.dimensions }}</strong>
+        </div>
+        <div class="spec-box">
+          <span>{{ t('detail_exact_label') }}</span>
+          <strong>W {{ product.width_cm }} · D {{ product.depth_cm }} · H {{ product.height_cm }} cm</strong>
+        </div>
+        <div class="spec-box">
+          <span>{{ t('detail_wood_label') }}</span>
+          <strong>{{ product.wood_type|t_wood }} — {{ product.material }}</strong>
+        </div>
+        <div class="spec-box">
+          <span>{{ t('detail_colour_label') }}</span>
+          <strong>{{ product.color }} ({{ product.finish }})</strong>
+        </div>
+        <div class="spec-box">
+          <span>{{ t('detail_style_label') }}</span>
+          <strong>{{ product.style|t_style }}</strong>
+        </div>
+        <div class="spec-box">
+          <span>{{ t('detail_inventory_label') }}</span>
+          <strong>{{ product.stock_status|t_stock }}</strong>
+        </div>
+      </div>
+
+      <div class="demo-box" style="margin:16px 0;background:var(--sage-soft);border-color:#c6d5c9;">
+        <strong>{{ t('detail_safety_heading') }}</strong> {{ product.safety_info }}
+      </div>
+
+      <form action="{{ url_for('cart.add_to_cart') }}" method="POST" class="add-to-cart-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <input type="hidden" name="product_id" value="{{ product.product_id }}" />
+        <div class="field-group" style="max-width:280px;">
+          <label for="selected_finish">{{ t('detail_finish_option') }}</label>
+          <select id="selected_finish" name="selected_finish" class="input-control">
+            <option value="{{ product.finish }}">{{ product.finish }} ({{ t('finish_signature') }})</option>
+            <option value="Smoked Ash">Smoked Ash</option>
+            <option value="Warm Natural Oak">Warm Natural Oak</option>
+          </select>
+        </div>
+
+        <div class="detail-actions">
+          <div class="qty-box">
+            <button type="button" class="qty-step" data-qty-delta="-1" aria-label="Decrease quantity">&minus;</button>
+            <input type="number" name="quantity" id="detailQty" value="1" min="1" max="{{ [product.stock_qty, 1]|max }}" aria-label="Quantity" {% if not product.in_stock %}disabled{% endif %} />
+            <button type="button" class="qty-step" data-qty-delta="1" aria-label="Increase quantity">+</button>
+          </div>
+
+          <button type="submit" class="btn btn-outline" style="flex:1;" {% if not product.in_stock %}disabled aria-disabled="true"{% endif %}>
+            {{ t('add_to_cart') if product.in_stock else t('out_of_stock') }}
+          </button>
+
+          <button
+            type="submit"
+            formaction="{{ url_for('orders.buy_now') }}"
+            formmethod="POST"
+            data-buy-now-submit="true"
+            class="btn btn-primary"
+            style="flex:1;"
+            {% if not product.in_stock %}disabled aria-disabled="true"{% endif %}
+          >
+            {{ t('buy_now') }}
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-outline {% if in_wishlist %}is-saved{% endif %}"
+            data-wishlist-toggle="{{ product.product_id }}"
+            data-wishlist-label="true"
+          >
+            {{ t('saved_in_wishlist') if in_wishlist else t('save_to_wishlist') }}
+          </button>
+        </div>
+      </form>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
+        <a href="{{ url_for('ai.smart_space_scanner') }}" class="btn btn-outline btn-sm">{{ t('check_fit_detail') }}</a>
+        <a href="{{ url_for('ai.ai_room_preview') }}" class="btn btn-outline btn-sm">{{ t('preview_in_room') }}</a>
+      </div>
+
+      <div class="demo-box" style="margin-top:20px;">
+        <strong>{{ t('detail_delivery_title') }}</strong> {{ t('detail_delivery_desc') }}
+        {% if active_tier.discount_rate > 0 %}
+          <strong>{{ active_tier.name|tr }}</strong>: {{ (active_tier.discount_rate * 100)|int }}% {{ t('detail_save_pct') }}.
+        {% else %}
+          <a href="{{ url_for('main.membership') }}" style="color:var(--accent);font-weight:600;">{{ t('detail_join_premium') }}</a> {{ t('detail_premium_benefit') }}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Ratings Breakdown & Customer Reviews Section -->
+  <section class="section" id="reviewsSection" style="padding-bottom:16px;">
+    <div class="reviews-layout">
+      <div class="panel-card">
+        <div class="rating-summary-header">
+          <div>
+            <span class="eyebrow">{{ t('detail_ratings_reviews') }}</span>
+            <h2 style="font-family:var(--font-serif);margin:4px 0 6px;">{{ t('detail_ratings_title') }} ({{ rating_summary.total_count }})</h2>
+            {% if rating_summary.sample_count > 0 %}
+              <p style="margin:0;font-size:0.82rem;color:var(--text-muted);">
+                {% if active_lang == 'te' %}
+                  ఇందులో {{ rating_summary.sample_count }} స్పష్టంగా గుర్తించబడిన నమూనా డెమో సమీక్షలు{% if rating_summary.genuine_count > 0 %} మరియు {{ rating_summary.genuine_count }} వినియోగదారు సమీక్షలు{% endif %} ఉన్నాయి.
+                {% else %}
+                  Includes {{ rating_summary.sample_count }} clearly marked Sample Demo Review(s)
+                  {% if rating_summary.genuine_count > 0 %} and {{ rating_summary.genuine_count }} customer review(s){% endif %}.
+                {% endif %}
+              </p>
+            {% endif %}
+          </div>
+
+          <div class="rating-score-box">
+            <div class="rating-big-score">{{ "%.1f"|format(rating_summary.avg_rating) }}<span>/5</span></div>
+            <div class="rating-stars-row" aria-label="{{ rating_summary.avg_rating }} out of 5 stars">
+              {% for s in range(1, 6) %}
+                <span class="orange-star {% if rating_summary.avg_rating < s - 0.5 %}is-muted{% endif %}">&#9733;</span>
+              {% endfor %}
+            </div>
+            <div style="font-size:0.8rem;color:var(--text-muted);">{{ rating_summary.total_count }} {% if active_lang == 'te' %}రేటింగ్‌లు{% else %}rating{{ 's' if rating_summary.total_count != 1 else '' }}{% endif %}</div>
+          </div>
+        </div>
+
+        <div class="rating-breakdown-list" aria-label="Star rating breakdown">
+          {% for b in rating_summary.breakdown %}
+            <div class="breakdown-row">
+              <span class="breakdown-label">{{ b.star }} <span class="orange-star">&#9733;</span></span>
+              <div class="breakdown-track" role="progressbar" aria-valuenow="{{ b.percent }}" aria-valuemin="0" aria-valuemax="100">
+                <div class="breakdown-fill" style="width: {{ b.percent }}%;"></div>
+              </div>
+              <span class="breakdown-pct">{{ b.percent }}% <small>({{ b.count }})</small></span>
+            </div>
+          {% endfor %}
+        </div>
+
+        {% if reviews %}
+          <div class="reviews-toolbar">
+            <span style="font-size:0.86rem;font-weight:600;color:var(--text-secondary);">{{ t('detail_sort_reviews') }}</span>
+            <div class="reviews-sort-pills">
+              <a href="{{ url_for('products.product_detail', slug=product.slug, review_sort='recent') }}#reviewsSection" class="cat-pill {% if active_review_sort == 'recent' %}active{% endif %}">{{ t('sort_most_recent') }}</a>
+              <a href="{{ url_for('products.product_detail', slug=product.slug, review_sort='helpful') }}#reviewsSection" class="cat-pill {% if active_review_sort == 'helpful' %}active{% endif %}">{{ t('sort_most_helpful') }}</a>
+              <a href="{{ url_for('products.product_detail', slug=product.slug, review_sort='highest') }}#reviewsSection" class="cat-pill {% if active_review_sort == 'highest' %}active{% endif %}">{{ t('sort_highest_rated') }}</a>
+            </div>
+          </div>
+
+          <div class="reviews-list" id="reviewsList">
+            {% for r in reviews %}
+              <article class="review-card {% if loop.index > 3 %}review-extra is-hidden{% endif %}" data-review-card>
+                <div class="review-card-top">
+                  <div class="review-author-group">
+                    <div class="review-avatar" style="background: {{ r.avatar_bg }};" aria-hidden="true">{{ r.avatar_initials }}</div>
+                    <div>
+                      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <strong>{{ r.reviewer_name }}</strong>
+                        {% if r.is_verified_purchase %}
+                          <span class="review-badge badge-verified">&#10003; {{ t('verified_purchase') }}</span>
+                        {% elif r.is_sample %}
+                          <span class="review-badge badge-sample">{{ t('sample_demo_review') }}</span>
+                        {% endif %}
+                      </div>
+                      <span style="font-size:0.78rem;color:var(--text-muted);">{{ r.created_at[:10] }}</span>
+                    </div>
+                  </div>
+                  <div class="review-stars-badge" aria-label="{{ r.rating }} out of 5 stars">
+                    {% for s in range(1, 6) %}
+                      <span class="orange-star {% if r.rating < s %}is-muted{% endif %}">&#9733;</span>
+                    {% endfor %}
+                    <strong style="margin-left:4px;font-size:0.84rem;">{{ r.rating }}/5</strong>
+                  </div>
+                </div>
+
+                {% if r.title %}
+                  <h4 class="review-title">{{ r.title }}</h4>
+                {% endif %}
+                <p class="review-body">{{ r.comment }}</p>
+
+                <div class="review-vote-bar">
+                  <span style="font-size:0.8rem;color:var(--text-muted);">{{ t('was_review_helpful') }}</span>
+                  <button
+                    type="button"
+                    class="vote-btn {% if r.viewer_vote == 'helpful' %}is-voted{% endif %}"
+                    data-review-vote="{{ r.id }}"
+                    data-vote-type="helpful"
+                  >
+                    &#128077; {{ t('detail_helpful') }} (<span data-helpful-count>{{ r.helpful_count }}</span>)
+                  </button>
+                  <button
+                    type="button"
+                    class="vote-btn {% if r.viewer_vote == 'not_helpful' %}is-voted{% endif %}"
+                    data-review-vote="{{ r.id }}"
+                    data-vote-type="not_helpful"
+                  >
+                    &#128078; {{ t('detail_not_helpful') }} (<span data-not-helpful-count>{{ r.not_helpful_count }}</span>)
+                  </button>
+                </div>
+              </article>
+            {% endfor %}
+          </div>
+
+          {% if reviews|length > 3 %}
+            <div style="margin-top:16px;text-align:center;">
+              <button type="button" class="btn btn-outline btn-sm" id="seeAllReviewsBtn" data-total-reviews="{{ reviews|length }}">
+                {{ t('detail_see_all_reviews') }} ({{ reviews|length }})
+              </button>
+            </div>
+          {% endif %}
+        {% else %}
+          <p style="color:var(--text-muted);margin:14px 0 0;">{{ t('no_reviews_posted') }}</p>
+        {% endif %}
+      </div>
+
+      <div class="panel-card">
+        <span class="eyebrow">{{ t('share_your_exp') }}</span>
+        <h3 style="font-family:var(--font-serif);margin:4px 0 10px;">{{ t('detail_write_review') }}</h3>
+        {% if can_verified_review %}
+          <div class="demo-box" style="margin-bottom:14px;background:var(--sage-soft);border-color:#c6d5c9;">
+            <strong>&#10003; {{ t('verified_purchase') }}</strong>
+          </div>
+        {% endif %}
+        {% if current_user %}
+          <form action="{{ url_for('products.submit_review', slug=product.slug) }}" method="POST" class="form-stack">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <div class="field-group">
+              <label for="rating">{{ t('star_rating') }}</label>
+              <select id="rating" name="rating" class="input-control">
+                <option value="5">★★★★★ 5</option>
+                <option value="4">★★★★☆ 4</option>
+                <option value="3">★★★☆☆ 3</option>
+                <option value="2">★★☆☆☆ 2</option>
+                <option value="1">★☆☆☆☆ 1</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="review_title">{{ t('review_title_label') }}</label>
+              <input type="text" id="review_title" name="title" class="input-control" maxlength="100" placeholder="Solid oak plinth & plush comfort" />
+            </div>
+            <div class="field-group">
+              <label for="comment">{{ t('your_review_label') }}</label>
+              <textarea id="comment" name="comment" rows="4" class="input-control" required minlength="5" placeholder="..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">{{ t('detail_submit_review') }}</button>
+          </form>
+        {% else %}
+          <p style="color:var(--text-muted);">{{ t('login_sub') }}</p>
+          <a href="{{ url_for('auth.login', next=request.path) }}" class="btn btn-outline btn-sm">{{ t('nav_sign_in') }}</a>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  {% if related_products %}
+    <section class="section">
+      <div class="section-header">
+        <div>
+          <span class="eyebrow">{{ t('pair_with_room') }}</span>
+          <h2 class="section-title">{{ t('detail_related') }}</h2>
+        </div>
+        <a href="{{ url_for('products.shop', category=product.category) }}" class="btn btn-outline btn-sm">{{ t('more_word') }} {{ product.category|t_cat }}</a>
+      </div>
+      <div class="product-grid">
+        {% for product in related_products %}
+          {% include "_product_card.html" %}
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

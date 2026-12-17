@@ -1,0 +1,524 @@
+{% extends "base.html" %}
+{% block title %}FurnishFusion — Imagine It. Match It. Fit It. Furnish It.{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+  <div class="container">
+    <div class="hero-card">
+      <div>
+        <span class="eyebrow">{{ t('tagline') }}</span>
+        <h1 class="hero-title">{{ t('hero_title') }}</h1>
+        <p class="hero-subtitle">
+          {{ t('hero_subtitle_prefix') }} {{ total_catalog_count }} {{ t('hero_subtitle_suffix') }}
+        </p>
+
+        <form action="{{ url_for('products.shop') }}" method="GET" class="hero-search-bar ff-search-form" data-ff-search-form role="search" autocomplete="off">
+          <div class="ff-search-input-wrap" style="flex:1;">
+            <input
+              type="text"
+              name="q"
+              id="heroSearchInput"
+              data-ff-search-input
+              placeholder="{{ t('search_placeholder') }}"
+              aria-label="Search furniture catalog"
+            />
+            <button type="button" class="ff-search-clear ff-search-clear-hero" data-ff-search-clear aria-label="{{ t('clear_search') }}" title="{{ t('clear_search') }}" hidden>&times;</button>
+            <button type="button" class="ff-search-icon-action" data-camera-search-open aria-label="{{ t('camera_search') }}" title="{{ t('camera_search') }}">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                <circle cx="12" cy="13" r="4"/>
+              </svg>
+            </button>
+            <button type="button" class="ff-search-icon-action" data-voice-search-btn aria-label="{{ t('voice_search') }}" title="{{ t('voice_search') }}">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                <line x1="12" y1="19" x2="12" y2="23"/>
+                <line x1="8" y1="23" x2="16" y2="23"/>
+              </svg>
+            </button>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm">{{ t('search_btn') }}</button>
+          <div class="ff-search-dropdown" data-ff-search-dropdown hidden></div>
+        </form>
+
+        <div class="hero-cta-row">
+          <a href="{{ url_for('products.shop') }}" class="btn btn-primary">{{ t('explore_products') }} ({{ total_catalog_count }})</a>
+          <a href="{{ url_for('ai.smart_space_scanner') }}" class="btn btn-outline">{{ t('nav_scanner') }}</a>
+          <a href="{{ url_for('ai.complete_my_room') }}" class="btn btn-ghost">{{ t('nav_complete') }} &rarr;</a>
+        </div>
+
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <strong>{{ total_catalog_count }}</strong>
+            <span>{{ t('individual_designs') }}</span>
+          </div>
+          <div class="hero-stat">
+            <strong>{{ t('ten_categories') }}</strong>
+            <span>{{ t('strictly_furniture') }}</span>
+          </div>
+          <div class="hero-stat">
+            <strong>{{ t('demo_catalog') }}</strong>
+            <span>{{ t('live_stock_pricing') }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-carousel" data-hero-carousel>
+        <div class="hero-slides">
+          <figure class="hero-slide is-active">
+            <img src="{{ media_url('images/hero-living.jpg') }}" alt="Luxury modern living room with ivory bouclé sofa and travertine coffee table" />
+            <figcaption class="hero-visual-tag">
+              <span><strong>Modern Living Room:</strong> Ivory Bouclé Sofa &amp; Travertine Plinth</span>
+              <a href="{{ url_for('products.shop', category='Sofas') }}">Shop 21 Sofas &rarr;</a>
+            </figcaption>
+          </figure>
+          <figure class="hero-slide">
+            <img src="{{ media_url('images/hero-bedroom.jpg') }}" alt="Serene luxury bedroom with solid American walnut platform bed" />
+            <figcaption class="hero-visual-tag">
+              <span><strong>Luxury Bedroom:</strong> Solid Walnut Platform &amp; Warm Timber</span>
+              <a href="{{ url_for('products.shop', category='Beds') }}">Shop 21 Beds &rarr;</a>
+            </figcaption>
+          </figure>
+          <figure class="hero-slide">
+            <img src="{{ media_url('images/hero-dining.jpg') }}" alt="Elegant dining room with solid oak dining table and woven cord chairs" />
+            <figcaption class="hero-visual-tag">
+              <span><strong>Elegant Dining Room:</strong> Solid European White Oak Suite</span>
+              <a href="{{ url_for('products.shop', category='Dining Tables') }}">Shop 16 Dining Tables &rarr;</a>
+            </figcaption>
+          </figure>
+          <figure class="hero-slide">
+            <img src="{{ media_url('images/ai-studio-preview.jpg') }}" alt="Minimalist study room with walnut desk and modular oak bookshelf" />
+            <figcaption class="hero-visual-tag">
+              <span><strong>Minimalist Study:</strong> Walnut Executive Desk &amp; Library Wall</span>
+              <a href="{{ url_for('products.shop', category='Study Tables') }}">Shop Study &amp; Bookshelves &rarr;</a>
+            </figcaption>
+          </figure>
+        </div>
+        <button type="button" class="hero-nav-btn hero-prev" data-hero-prev aria-label="Previous interior photo">&#8249;</button>
+        <button type="button" class="hero-nav-btn hero-next" data-hero-next aria-label="Next interior photo">&#8250;</button>
+        <div class="hero-dots" aria-label="Choose hero room photograph">
+          <button type="button" class="hero-dot is-active" data-hero-dot="0" aria-label="Slide 1"></button>
+          <button type="button" class="hero-dot" data-hero-dot="1" aria-label="Slide 2"></button>
+          <button type="button" class="hero-dot" data-hero-dot="2" aria-label="Slide 3"></button>
+          <button type="button" class="hero-dot" data-hero-dot="3" aria-label="Slide 4"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Quick Shopping Sections Strip -->
+<section class="container" style="padding-bottom:14px;">
+  <div class="category-pills" aria-label="Curated shopping collections">
+    <a href="{{ url_for('products.shop', section='trending') }}" class="cat-pill">{{ t('sec_trending') }}</a>
+    <a href="{{ url_for('products.shop', section='bestsellers') }}" class="cat-pill">{{ t('sec_bestsellers') }}</a>
+    <a href="{{ url_for('products.shop', section='new_arrivals') }}" class="cat-pill">{{ t('sec_new_arrivals') }}</a>
+    <a href="{{ url_for('products.shop', section='luxury') }}" class="cat-pill">{{ t('sec_luxury') }}</a>
+    <a href="{{ url_for('products.shop', section='budget') }}" class="cat-pill">{{ t('sec_budget') }}</a>
+    <a href="{{ url_for('products.shop', section='solid_wood') }}" class="cat-pill">{{ t('sec_solid_wood') }}</a>
+    <a href="{{ url_for('products.shop', section='engineered_wood') }}" class="cat-pill">{{ t('sec_engineered_wood') }}</a>
+    <a href="{{ url_for('products.shop', section='teak') }}" class="cat-pill">{{ t('sec_teak') }}</a>
+    <a href="{{ url_for('products.shop', section='sheesham') }}" class="cat-pill">{{ t('sec_sheesham') }}</a>
+    <a href="{{ url_for('products.shop', section='walnut') }}" class="cat-pill">{{ t('sec_walnut') }}</a>
+    <a href="{{ url_for('products.shop', section='modern') }}" class="cat-pill">{{ t('sec_modern') }}</a>
+    <a href="{{ url_for('products.shop', section='traditional') }}" class="cat-pill">{{ t('sec_traditional') }}</a>
+  </div>
+</section>
+
+<!-- 1. Trending Furniture Horizontal Carousel -->
+<section class="section" style="padding-top: 18px;">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">{{ t('trending_eyebrow') }}</span>
+        <h2 class="section-title">{{ t('trending_furniture') }}</h2>
+        <p class="section-desc">{{ t('trending_desc') }}</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button type="button" class="carousel-arrow" data-carousel-prev="trendingTrack" aria-label="Scroll trending left">&#8592;</button>
+        <button type="button" class="carousel-arrow" data-carousel-next="trendingTrack" aria-label="Scroll trending right">&#8594;</button>
+        <a href="{{ url_for('products.shop', section='trending') }}" class="btn btn-outline btn-sm">{{ t('view_all_trending') }}</a>
+      </div>
+    </div>
+
+    <div class="horizontal-carousel" id="trendingTrack">
+      {% for product in trending_products %}
+        <div class="carousel-slide-card">
+          {% include "_product_card.html" %}
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Editorial Timber & Craftsmanship Banner -->
+<section class="container" style="padding-top: 8px;">
+  <div class="editorial-split-banner">
+    <div class="editorial-split-media">
+      <img src="{{ media_url('images/hero-dining.jpg') }}" alt="Sunlit dining room with handcrafted solid oak table and timber chairs" loading="lazy" />
+    </div>
+    <div class="editorial-split-copy">
+      <span class="eyebrow">{{ t('editorial_eyebrow') }}</span>
+      <h2 class="section-title">{{ t('editorial_title') }}</h2>
+      <p>{{ t('editorial_desc') }}</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;">
+        <a href="{{ url_for('products.shop', section='solid_wood') }}" class="btn btn-primary btn-sm">{{ t('explore_solid_wood') }}</a>
+        <a href="{{ url_for('products.shop', section='engineered_wood') }}" class="btn btn-outline btn-sm">{{ t('explore_engineered_wood') }}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Best Sellers Product Grid -->
+<section class="section" style="padding-top: 8px;">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">{{ t('bestsellers_eyebrow') }}</span>
+        <h2 class="section-title">{{ t('best_sellers') }}</h2>
+        <p class="section-desc">{{ t('bestsellers_desc') }}</p>
+      </div>
+      <a href="{{ url_for('products.shop', section='bestsellers') }}" class="btn btn-outline btn-sm">{{ t('shop_all_bestsellers') }} &rarr;</a>
+    </div>
+    <div class="product-grid">
+      {% for product in bestseller_products %}
+        {% include "_product_card.html" %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- 3. New Arrivals Product Grid -->
+<section class="section" style="padding-top: 8px;">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">{{ t('new_arrivals_eyebrow') }}</span>
+        <h2 class="section-title">{{ t('new_arrivals') }}</h2>
+        <p class="section-desc">{{ t('new_arrivals_desc') }}</p>
+      </div>
+      <a href="{{ url_for('products.shop', section='new_arrivals') }}" class="btn btn-outline btn-sm">{{ t('shop_all_new_arrivals') }} &rarr;</a>
+    </div>
+    <div class="product-grid">
+      {% for product in new_arrival_products %}
+        {% include "_product_card.html" %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- 4. Solid Wood Collection Tabs -->
+<section class="section" style="padding-top: 8px;" data-tab-section>
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">{{ t('solid_wood_eyebrow') }}</span>
+        <h2 class="section-title">{{ t('solid_wood_collection') }}</h2>
+        <p class="section-desc">{{ t('solid_wood_desc') }}</p>
+      </div>
+      <div class="section-tab-row" role="tablist">
+        <button type="button" class="cat-pill active" data-tab-target="wood-solid">{{ t('sec_solid_wood') }}</button>
+        <button type="button" class="cat-pill" data-tab-target="wood-teak">{{ t('sec_teak') }}</button>
+        <button type="button" class="cat-pill" data-tab-target="wood-sheesham">{{ t('sec_sheesham') }}</button>
+        <button type="button" class="cat-pill" data-tab-target="wood-walnut">{{ t('sec_walnut') }}</button>
+      </div>
+    </div>
+
+    <div id="wood-solid" class="tab-panel is-active">
+      <div class="product-grid">
+        {% for product in solid_wood_products %}
+          {% include "_product_card.html" %}
+        {% endfor %}
+      </div>
+      <div style="margin-top:18px;text-align:right;">
+        <a href="{{ url_for('products.shop', section='solid_wood') }}" class="btn btn-outline btn-sm">{{ t('browse_complete_solid') }} &rarr;</a>
+      </div>
+    </div>
+
+    <div id="wood-teak" class="tab-panel">
+      <div class="product-grid">
+        {% for product in teak_products %}
+          {% include "_product_card.html" %}
+        {% endfor %}
+      </div>
+      <div style="margin-top:18px;text-align:right;">
+        <a href="{{ url_for('products.shop', section='teak') }}" class="btn btn-outline btn-sm">{{ t('shop_all_teak') }} &rarr;</a>
+      </div>
+    </div>
+
+    <div id="wood-sheesham" class="tab-panel">
+      <div class="product-grid">
+        {% for product in sheesham_products %}
+          {% include "_product_card.html" %}
+        {% endfor %}
+      </div>
+      <div style="margin-top:18px;text-align:right;">
+        <a href="{{ url_for('products.shop', section='sheesham') }}" class="btn btn-outline btn-sm">{{ t('shop_all_sheesham') }} &rarr;</a>
+      </div>
+    </div>
+
+    <div id="wood-walnut" class="tab-panel">
+      <div class="product-grid">
+        {% for product in walnut_products %}
+          {% include "_product_card.html" %}
+        {% endfor %}
+      </div>
+      <div style="margin-top:18px;text-align:right;">
+        <a href="{{ url_for('products.shop', section='walnut') }}" class="btn btn-outline btn-sm">{{ t('shop_all_walnut') }} &rarr;</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Luxury vs Budget & Modern vs Traditional Showcase -->
+<section class="section" style="padding-top: 8px;" data-tab-section>
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">{{ t('tier_style_eyebrow') }}</span>
+        <h2 class="section-title">{{ t('tier_style_title') }}</h2>
+      </div>
+      <div class="section-tab-row" role="tablist">
+        <button type="button" class="cat-pill active" data-tab-target="tier-luxury">{{ t('sec_luxury') }}</button>
+        <button type="button" class="cat-pill" data-tab-target="tier-budget">{{ t('sec_budget') }}</button>
+        <button type="button" class="cat-pill" data-tab-target="tier-modern">{{ t('sec_modern') }}</button>
+        <button type="button" class="cat-pill" data-tab-target="tier-traditional">{{ t('sec_traditional') }}</button>
+      </div>
+    </div>
+
+    <div id="tier-luxury" class="tab-panel is-active">
+      <div class="product-grid">
+        {% for product in luxury_products %}
+          {% include "_product_card.html" %}
+        {% endfor %}
+      </div>
+      <div style="margin-top:18px;text-align:right;">
+        <a href="{{ url_for('products.shop', section='luxury') }}" class="btn btn-outline btn-sm">{{ t('view_all_luxury') }} &rarr;</a>
+      </div>
+    </div>
+
+    <div id="tier-budget" class="tab-panel">
+      <div class="product-grid">
+        {% for product in budget_products %}
+          {% include "_product_card.html" %}
+        {% endfor %}
+      </div>
+      <div style="margin-top:18px;text-align:right;">
+        <a href="{{ url_for('products.shop', section='budget') }}" class="btn btn-outline btn-sm">{{ t('view_all_budget') }} &rarr;</a>
+      </div>
+    </div>
+
+    <div id="tier-modern" class="tab-panel">
+      <div class="product-grid">
+        {% for product in modern_products %}
+          {% include "_product_card.html" %}
+        {% endfor %}
+      </div>
+      <div style="margin-top:18px;text-align:right;">
+        <a href="{{ url_for('products.shop', section='modern') }}" class="btn btn-outline btn-sm">{{ t('view_all_modern') }} &rarr;</a>
+      </div>
+    </div>
+
+    <div id="tier-traditional" class="tab-panel">
+      <div class="product-grid">
+        {% for product in traditional_products %}
+          {% include "_product_card.html" %}
+        {% endfor %}
+      </div>
+      <div style="margin-top:18px;text-align:right;">
+        <a href="{{ url_for('products.shop', section='traditional') }}" class="btn btn-outline btn-sm">{{ t('view_all_traditional') }} &rarr;</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Curated Room Environments -->
+<section class="section" style="padding-top: 8px;">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">{{ t('room_env_eyebrow') }}</span>
+        <h2 class="section-title">{{ t('room_env_title') }}</h2>
+        <p class="section-desc">{{ t('room_env_desc') }}</p>
+      </div>
+      <a href="{{ url_for('ai.complete_my_room') }}" class="btn btn-outline btn-sm">{{ t('bundle_any_room') }} &rarr;</a>
+    </div>
+
+    <div class="collection-banners-grid">
+      {% for col in room_collections %}
+        <a href="{{ url_for('products.shop', category=col.category) }}" class="collection-banner-card">
+          <img src="{{ media_url(col.image_key) }}" alt="{{ col.title|tr }}" loading="lazy" />
+          <div class="collection-banner-overlay">
+            <span class="collection-pill">{{ col.badge|tr }}</span>
+            <h3>{{ col.title|tr }}</h3>
+            <p>{{ col.subtitle|tr }}</p>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Wood Grain Textures & Finishes -->
+<section class="section" style="padding-top: 8px;">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">{{ t('wood_grain_eyebrow') }}</span>
+        <h2 class="section-title">{{ t('wood_grain_title') }}</h2>
+        <p class="section-desc">{{ t('wood_grain_desc') }}</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button type="button" class="carousel-arrow" data-carousel-prev="woodTrack" aria-label="Scroll wood textures left">&#8592;</button>
+        <button type="button" class="carousel-arrow" data-carousel-next="woodTrack" aria-label="Scroll wood textures right">&#8594;</button>
+      </div>
+    </div>
+
+    <div class="horizontal-carousel wood-carousel" id="woodTrack">
+      {% for tex in wood_textures %}
+        <a href="{{ url_for('products.shop', wood_type=tex.wood_type) }}" class="wood-texture-card">
+          <div class="wood-thumb-wrap">
+            <img src="{{ media_url(tex.image_key) }}" alt="{{ tex.name|tr }} grain close-up" loading="lazy" />
+            <span class="wood-kind-pill">{{ tex.kind|tr }}</span>
+          </div>
+          <div class="wood-card-body">
+            <span class="product-category">{{ tex.origin|tr }}</span>
+            <h3>{{ tex.name|tr }}</h3>
+            <p>{{ tex.desc|tr }}</p>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Compact Category Directory -->
+<section class="section" style="padding-top: 8px;">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">{{ t('departments_eyebrow') }}</span>
+        <h2 class="section-title">{{ t('shop_by_category') }}</h2>
+      </div>
+      <a href="{{ url_for('products.shop') }}" class="btn btn-outline btn-sm">{{ t('open_full_catalog') }} ({{ total_catalog_count }})</a>
+    </div>
+
+    <div class="category-grid">
+      {% for cat in category_showcase %}
+        <a href="{{ url_for('products.shop', category=cat.name) }}" class="category-tile">
+          <div class="category-thumb">
+            <img src="{{ media_url(cat.image_key) }}" alt="{{ cat.name|t_cat }}" loading="lazy" />
+          </div>
+          <h3>{{ cat.name|t_cat }}</h3>
+          <span>{{ cat.count }} {{ t('products_word') }}</span>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- AI Tools Promotion -->
+<section class="section" style="padding-top: 8px;">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">{{ t('ai_eyebrow') }}</span>
+        <h2 class="section-title">{{ t('ai_title') }}</h2>
+      </div>
+    </div>
+
+    <div class="ai-promo-grid">
+      <a href="{{ url_for('ai.smart_space_scanner') }}" class="promo-card">
+        <span class="eyebrow">{{ t('promo_01_tag') }}</span>
+        <h3>{{ t('nav_scanner') }}</h3>
+        <p>{{ t('promo_01_desc') }}</p>
+        <span class="promo-link">{{ t('promo_01_link') }} &rarr;</span>
+      </a>
+
+      <a href="{{ url_for('ai.dream_product') }}" class="promo-card">
+        <span class="eyebrow">{{ t('promo_02_tag') }}</span>
+        <h3>{{ t('nav_dream') }}</h3>
+        <p>{{ t('promo_02_desc') }}</p>
+        <span class="promo-link">{{ t('promo_02_link') }} &rarr;</span>
+      </a>
+
+      <a href="{{ url_for('ai.ai_home_stylist') }}" class="promo-card">
+        <span class="eyebrow">{{ t('promo_03_tag') }}</span>
+        <h3>{{ t('nav_stylist') }}</h3>
+        <p>{{ t('promo_03_desc') }}</p>
+        <span class="promo-link">{{ t('promo_03_link') }} &rarr;</span>
+      </a>
+
+      <a href="{{ url_for('ai.ai_room_preview') }}" class="promo-card">
+        <span class="eyebrow">{{ t('promo_04_tag') }}</span>
+        <h3>{{ t('nav_preview') }}</h3>
+        <p>{{ t('promo_04_desc') }}</p>
+        <span class="promo-link">{{ t('promo_04_link') }} &rarr;</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- Complete My Room Banner -->
+<section class="section" style="padding-top: 8px;">
+  <div class="container">
+    <div class="feature-banner">
+      <div>
+        <span class="eyebrow">{{ t('cmr_eyebrow') }}</span>
+        <h2 class="section-title">{{ t('nav_complete') }}</h2>
+        <p>{{ t('cmr_desc') }}</p>
+        <div class="feature-pill-list">
+          <span class="feature-pill">{{ t('cmr_pill_1') }}</span>
+          <span class="feature-pill">{{ t('cmr_pill_2') }}</span>
+          <span class="feature-pill">{{ t('cmr_pill_3') }}</span>
+        </div>
+        <a href="{{ url_for('ai.complete_my_room') }}" class="btn btn-accent">{{ t('cmr_cta') }}</a>
+      </div>
+      <div class="banner-photo-frame">
+        <img src="{{ media_url('images/ai-studio-preview.jpg') }}" alt="Minimalist study room with walnut desk and solid oak bookshelf" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Membership Banner -->
+<section class="section" style="padding-top: 8px;">
+  <div class="container">
+    <div class="panel-card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px;background:var(--bg-warm);">
+      <div style="max-width:62ch;">
+        <span class="eyebrow">{{ t('mem_eyebrow') }}</span>
+        <h2 class="section-title" style="font-size:2rem;">{{ t('mem_title') }}</h2>
+        <p class="section-desc">{{ t('mem_desc') }}</p>
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <a href="{{ url_for('main.membership') }}" class="btn btn-primary">{{ t('mem_compare_cta') }}</a>
+        <a href="{{ url_for('auth.register') }}" class="btn btn-outline">{{ t('mem_create_cta') }}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Testimonials -->
+<section class="section" style="padding-top: 8px;">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <span class="eyebrow">{{ t('testimonials_eyebrow') }}</span>
+        <h2 class="section-title">{{ t('testimonials_title') }}</h2>
+      </div>
+    </div>
+    <div class="testimonials-grid">
+      {% for item in testimonials %}
+        <blockquote class="testimonial-card">
+          <p>"{{ item.quote }}"</p>
+          <footer>
+            <strong>{{ item.author }}</strong>
+            <span>{{ item.location }} · {{ item.piece|t_prod_name }}</span>
+          </footer>
+        </blockquote>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

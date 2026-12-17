@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+{% block title %}Complete My Room — FurnishFusion{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <span class="eyebrow">{{ t('cmr_eyebrow') }}</span>
+    <h1>{{ t('nav_complete') }}</h1>
+    <p>{{ t('ai_complete_sub') }}</p>
+  </div>
+</section>
+
+<section class="container" style="padding:28px 24px 64px;">
+  <div class="two-col-layout" style="padding:0;">
+    <form method="POST" enctype="multipart/form-data" class="panel-card form-stack" id="completeRoomForm">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <h2 style="font-family:var(--font-serif);margin-top:0;">Room Specifications</h2>
+
+      <div class="field-group">
+        <label for="room_type">Room Type</label>
+        <select id="room_type" name="room_type" class="input-control">
+          {% for rt in room_blueprints.keys() %}
+            <option value="{{ rt }}" {% if form_data.room_type == rt %}selected{% endif %}>{{ rt|tr }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
+        <div class="field-group">
+          <label for="width_cm">Room Width (cm)</label>
+          <input type="number" id="width_cm" name="width_cm" min="100" required class="input-control" value="{{ form_data.width_cm }}" />
+        </div>
+        <div class="field-group">
+          <label for="depth_cm">Room Depth (cm)</label>
+          <input type="number" id="depth_cm" name="depth_cm" min="100" required class="input-control" value="{{ form_data.depth_cm }}" />
+        </div>
+        <div class="field-group">
+          <label for="height_cm">Ceiling Height (cm)</label>
+          <input type="number" id="height_cm" name="height_cm" min="180" required class="input-control" value="{{ form_data.height_cm }}" />
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="field-group">
+          <label for="budget">Total Suite Budget (₹)</label>
+          <input type="number" id="budget" name="budget" min="0" step="1000" class="input-control" value="{{ form_data.budget }}" />
+        </div>
+        <div class="field-group">
+          <label for="style">Interior Style</label>
+          <select id="style" name="style" class="input-control">
+            <option value="Any">Any Style</option>
+            {% for s in styles %}
+              <option value="{{ s }}" {% if form_data.style == s %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="color">Colour Preference</label>
+        <select id="color" name="color" class="input-control">
+          <option value="">Any Colour</option>
+          {% for c in colors %}
+            <option value="{{ c }}" {% if form_data.color == c %}selected{% endif %}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label>Furniture Requirements</label>
+        <div class="checkbox-grid">
+          {% for cat in furniture_categories %}
+            <label class="checkbox-chip">
+              <input type="checkbox" name="categories" value="{{ cat }}" {% if cat in form_data.categories %}checked{% endif %} />
+              <span>{{ cat|t_cat }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="room_photo">Room Photograph (Optional, Stored Privately)</label>
+        <input type="file" id="room_photo" name="room_photo" accept=".png,.jpg,.jpeg,.webp" class="input-control" />
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">{{ t('cmr_cta') }}</button>
+    </form>
+
+    <div class="panel-card">
+      <h2 style="font-family:var(--font-serif);margin-top:0;">Recommended Furniture Collection</h2>
+      {% if result %}
+        <div class="specs-grid" style="margin-bottom:18px;">
+          <div class="spec-box">
+            <span>Combined Collection Total</span>
+            <strong>{{ result.combined_total|currency }}</strong>
+          </div>
+          <div class="spec-box">
+            <span>Budget Comparison</span>
+            <strong style="color:{{ 'var(--sage)' if result.within_budget else 'var(--accent)' }};">
+              {% if result.budget > 0 %}
+                {{ 'Under budget by ' ~ (result.budget_diff|currency) if result.within_budget else 'Over budget by ' ~ ((result.budget_diff * -1)|currency) }}
+              {% else %}
+                No Cap Set
+              {% endif %}
+            </strong>
+          </div>
+        </div>
+
+        {% if result.layout_svg_uri %}
+          <div style="margin-bottom:18px;">
+            <span class="eyebrow">Illustrative Room Collection Blueprint</span>
+            <img src="{{ result.layout_svg_uri }}" alt="Complete My Room illustrative blueprint" style="width:100%;border-radius:12px;border:1px solid var(--border);" />
+          </div>
+        {% endif %}
+
+        {% if uploaded_record %}
+          <div style="margin-bottom:16px;">
+            <span class="eyebrow">Your Room Reference</span>
+            <img src="{{ url_for('main.serve_private_upload', file_id=uploaded_record.file_id) }}" alt="Uploaded room" style="max-height:180px;border-radius:10px;border:1px solid var(--border);object-fit:cover;" />
+          </div>
+        {% endif %}
+
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          {% for slot in result.collection %}
+            {% set p = slot.product %}
+            <div class="ai-result-card">
+              <img src="{{ media_url(p.image_key) }}" alt="{{ p.name }}" class="ai-result-thumb" />
+              <div style="flex:1;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span class="product-category">{{ slot.slot_category|t_cat }}</span>
+                  <span class="fit-badge {{ 'fit-ok' if slot.fits_room else 'fit-warn' }}">
+                    {{ 'Fits Room Dimensions' if slot.fits_room else 'Exceeds Room Dimensions' }}
+                  </span>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin:4px 0;">
+                  <a href="{{ url_for('products.product_detail', slug=p.slug) }}" style="font-weight:700;">{{ p.name|t_prod_name }}</a>
+                  <strong>{{ p.price|currency }}</strong>
+                </div>
+                <p style="margin:0 0 8px;font-size:0.84rem;color:var(--text-muted);">{{ p.dimensions }} · {{ p.material }} · {{ p.finish }}</p>
+
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                  <form action="{{ url_for('cart.add_to_cart') }}" method="POST" class="add-to-cart-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                    <input type="hidden" name="product_id" value="{{ p.product_id }}" />
+                    <button type="submit" class="btn btn-outline btn-sm">Add Piece</button>
+                  </form>
+
+                  {% if slot.alternatives %}
+                    <form method="POST" style="display:flex;gap:6px;align-items:center;">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                      <input type="hidden" name="room_type" value="{{ form_data.room_type }}" />
+                      <input type="hidden" name="width_cm" value="{{ form_data.width_cm }}" />
+                      <input type="hidden" name="depth_cm" value="{{ form_data.depth_cm }}" />
+                      <input type="hidden" name="height_cm" value="{{ form_data.height_cm }}" />
+                      <input type="hidden" name="budget" value="{{ form_data.budget }}" />
+                      <input type="hidden" name="style" value="{{ form_data.style }}" />
+                      <input type="hidden" name="color" value="{{ form_data.color }}" />
+                      {% for c in form_data.categories %}<input type="hidden" name="categories" value="{{ c }}" />{% endfor %}
+                      <select name="replace_{{ slot.slot_category }}" class="input-control" style="padding:5px 8px;font-size:0.82rem;">
+                        {% for alt in slot.alternatives %}
+                          <option value="{{ alt.product_id }}">Swap: {{ alt.name }} ({{ alt.price|currency }})</option>
+                        {% endfor %}
+                      </select>
+                      <button type="submit" class="btn btn-ghost btn-sm">Replace</button>
+                    </form>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;">
+          <form action="{{ url_for('cart.add_collection_to_cart') }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <input type="hidden" name="product_ids" value="{{ result.product_ids|join(',') }}" />
+            <button type="submit" class="btn btn-primary">Add Complete Collection to Cart</button>
+          </form>
+
+          <form action="{{ url_for('ai.save_design') }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <input type="hidden" name="design_type" value="complete_room" />
+            <input type="hidden" name="title" value="Complete {{ result.room_type }} ({{ result.style }})" />
+            <input type="hidden" name="room_type" value="{{ result.room_type }}" />
+            <input type="hidden" name="style" value="{{ result.style }}" />
+            <input type="hidden" name="budget" value="{{ result.budget }}" />
+            <input type="hidden" name="total_cost" value="{{ result.combined_total }}" />
+            <input type="hidden" name="product_ids" value="{{ result.product_ids|join(',') }}" />
+            <input type="hidden" name="preview_file_id" value="{{ uploaded_record.file_id if uploaded_record else '' }}" />
+            <button type="submit" class="btn btn-outline">Save Collection</button>
+          </form>
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <img src="{{ media_url('images/ai-studio-preview.jpg') }}" alt="Complete My Room architectural interior" style="max-width:420px;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;margin:0 auto 14px;" />
+          <p style="color:var(--text-muted);margin:0;">Specify your room dimensions, budget, and required furniture categories to build a coordinated collection.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

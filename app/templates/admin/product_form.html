@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit Furniture Piece' if mode == 'edit' else 'Add Furniture Piece' }} — Admin{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <span class="eyebrow">Admin Catalog Management</span>
+    <h1>{{ 'Edit: ' + product.name if mode == 'edit' else 'Add New Furniture Piece' }}</h1>
+    <p>Strictly furniture items only. Upload a product photograph or specify an image path, along with verified dimensions, wood type, price, and stock quantity.</p>
+  </div>
+</section>
+
+<section class="container" style="padding:32px 24px 64px;max-width:860px;">
+  <form method="POST" enctype="multipart/form-data" class="panel-card form-stack">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+      <div class="field-group">
+        <label for="name">Product Name</label>
+        <input type="text" id="name" name="name" class="input-control" required value="{{ product.name if product else '' }}" />
+      </div>
+      <div class="field-group">
+        <label for="category">Furniture Category</label>
+        <select id="category" name="category" class="input-control" required>
+          {% for cat in furniture_categories %}
+            <option value="{{ cat }}" {% if product and product.category == cat %}selected{% endif %}>{{ cat }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;">
+      <div class="field-group">
+        <label for="brand">Brand / Line</label>
+        <input type="text" id="brand" name="brand" class="input-control" value="{{ product.brand if product else 'FurnishFusion Demo Studio' }}" />
+      </div>
+      <div class="field-group">
+        <label for="price">Price (₹)</label>
+        <input type="number" step="0.01" min="1" id="price" name="price" class="input-control" required value="{{ product.price if product else '' }}" />
+      </div>
+      <div class="field-group">
+        <label for="original_price">Original Price (₹ for Discount)</label>
+        <input type="number" step="0.01" min="0" id="original_price" name="original_price" class="input-control" value="{{ product.original_price if product and product.original_price else '' }}" />
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:14px;">
+      <div class="field-group">
+        <label for="width_cm">Width (cm)</label>
+        <input type="number" min="1" id="width_cm" name="width_cm" class="input-control" required value="{{ product.width_cm if product else '' }}" />
+      </div>
+      <div class="field-group">
+        <label for="depth_cm">Depth (cm)</label>
+        <input type="number" min="1" id="depth_cm" name="depth_cm" class="input-control" required value="{{ product.depth_cm if product else '' }}" />
+      </div>
+      <div class="field-group">
+        <label for="height_cm">Height (cm)</label>
+        <input type="number" min="1" id="height_cm" name="height_cm" class="input-control" required value="{{ product.height_cm if product else '' }}" />
+      </div>
+      <div class="field-group">
+        <label for="stock_qty">Stock Quantity</label>
+        <input type="number" min="0" id="stock_qty" name="stock_qty" class="input-control" required value="{{ product.stock_qty if product else 10 }}" />
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:14px;">
+      <div class="field-group">
+        <label for="wood_type">Wood Type</label>
+        <select id="wood_type" name="wood_type" class="input-control">
+          {% for wt in ['Teak', 'Sheesham', 'Walnut', 'Oak', 'Mango', 'Acacia', 'Ash', 'Beechwood', 'Engineered Wood'] %}
+            <option value="{{ wt }}" {% if product and product.wood_type == wt %}selected{% endif %}>{{ wt }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field-group">
+        <label for="material">Material</label>
+        <input type="text" id="material" name="material" class="input-control" required value="{{ product.material if product else '' }}" placeholder="Solid Teak & Linen" />
+      </div>
+      <div class="field-group">
+        <label for="color">Colour</label>
+        <input type="text" id="color" name="color" class="input-control" required value="{{ product.color if product else '' }}" placeholder="Natural Teak" />
+      </div>
+      <div class="field-group">
+        <label for="style">Style</label>
+        <input type="text" id="style" name="style" class="input-control" value="{{ product.style if product else 'Modern Furniture' }}" />
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+      <div class="field-group">
+        <label for="image_file">Upload Product Photograph (PNG, JPG, WebP)</label>
+        <input type="file" id="image_file" name="image_file" accept=".png,.jpg,.jpeg,.webp" class="input-control" />
+      </div>
+      <div class="field-group">
+        <label for="image_key">Or Static Image Key (Optional)</label>
+        <input type="text" id="image_key" name="image_key" class="input-control" value="{{ product.image_key if product else '' }}" placeholder="images/products/..." />
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label for="short_description">Short Description</label>
+      <input type="text" id="short_description" name="short_description" class="input-control" required value="{{ product.short_description if product else '' }}" />
+    </div>
+
+    <div class="field-group">
+      <label for="description">Full Description</label>
+      <textarea id="description" name="description" rows="4" class="input-control" required>{{ product.description if product else '' }}</textarea>
+    </div>
+
+    <div class="field-group">
+      <label for="safety_info">Safety &amp; Clearance Info</label>
+      <input type="text" id="safety_info" name="safety_info" class="input-control" value="{{ product.safety_info if product else 'Includes standard furniture safety & clearance guidance.' }}" />
+    </div>
+
+    <div style="display:flex;gap:20px;flex-wrap:wrap;">
+      <label><input type="checkbox" name="is_featured" {% if product and product.is_featured %}checked{% endif %} /> Featured</label>
+      <label><input type="checkbox" name="is_trending" {% if product and product.is_trending %}checked{% endif %} /> Trending</label>
+      <label><input type="checkbox" name="is_bestseller" {% if product and product.is_bestseller %}checked{% endif %} /> Best Seller</label>
+      <label><input type="checkbox" name="is_new_arrival" {% if product and product.is_new_arrival %}checked{% endif %} /> New Arrival</label>
+      <label><input type="checkbox" name="is_sample" {% if not product or product.is_sample %}checked{% endif %} /> Demo Sample Label</label>
+    </div>
+
+    <div style="display:flex;gap:12px;">
+      <button type="submit" class="btn btn-primary">{{ 'Save Changes' if mode == 'edit' else 'Create Furniture Product' }}</button>
+      <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

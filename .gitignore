@@ -1,0 +1,41 @@
+# Python & virtual environments
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+
+# Environment variables (keep template .env.example tracked)
+.env
+.env.*
+!.env.example
+
+# Local SQLite database & private user uploads
+instance/
+*.db
+*.sqlite
+*.sqlite3
+private_uploads/
+
+# Testing, coverage & lint caches
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Logs & temporary files
+*.log
+logs/
+*.tmp
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/

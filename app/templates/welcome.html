@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Welcome to FurnishFusion — Choose Your Language{% endblock %}
+
+{% block content %}
+<section class="welcome-experience" id="welcomeExperience">
+  <!-- Step 1: Branded FurnishFusion Splash Screen -->
+  <div class="welcome-splash-stage" id="welcomeSplashStage">
+    <div class="welcome-splash-inner">
+      <div class="welcome-logo-badge" aria-hidden="true">
+        <svg width="42" height="42" viewBox="0 0 24 24" fill="none">
+          <rect x="3" y="4" width="18" height="16" rx="3" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M7 15V10.5C7 9.67 7.67 9 8.5 9H15.5C16.33 9 17 9.67 17 10.5V15" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M5.5 15H18.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="brand-text" style="font-size:2.4rem;">Furnish<span>Fusion</span></div>
+      <p class="welcome-tagline">{{ t('tagline') }}</p>
+      <div class="welcome-loader-bar" aria-label="Loading FurnishFusion">
+        <span></span>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" id="skipSplashBtn" style="margin-top:12px;">{{ t('skip_intro') }} &rarr;</button>
+    </div>
+  </div>
+
+  <!-- Step 2: Language Selection Screen -->
+  <div class="welcome-lang-stage" id="welcomeLangStage">
+    <div class="auth-card welcome-lang-card">
+      <div class="auth-brand-header" style="justify-content:center;">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="4" width="18" height="16" rx="3" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M7 15V10.5C7 9.67 7.67 9 8.5 9H15.5C16.33 9 17 9.67 17 10.5V15" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M5.5 15H18.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-text" style="font-size:1.65rem;">Furnish<span>Fusion</span></span>
+      </div>
+
+      <h1 style="text-align:center;margin-bottom:6px;">{{ t('welcome_heading') }}</h1>
+      <p style="text-align:center;color:var(--text-muted);margin-top:0;margin-bottom:22px;">{{ t('welcome_subtitle') }}</p>
+
+      <form action="{{ url_for('main.set_language') }}" method="POST" id="welcomeLanguageForm" data-lang-select-form>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <input type="hidden" name="next" value="{{ next_url }}" />
+
+        <div class="lang-cards-grid" role="radiogroup" aria-label="Preferred language">
+          {% for lang in supported_languages %}
+            <label class="lang-select-card {% if lang.code == active_lang %}is-selected{% endif %}">
+              <input type="radio" name="language" value="{{ lang.code }}" {% if lang.code == active_lang %}checked{% endif %} />
+              <span class="lang-native">{{ lang.native }}</span>
+              <span class="lang-eng">{{ lang.name }}</span>
+            </label>
+          {% endfor %}
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block" style="margin-top:20px;">
+          {{ t('continue') }} &rarr;
+        </button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

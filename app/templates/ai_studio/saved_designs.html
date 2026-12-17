@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Saved Design History — FurnishFusion{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <span class="eyebrow">{{ t('account_saved_designs') }} · {{ active_plan.name|tr }}</span>
+    <h1>{{ t('footer_saved_designs') }}</h1>
+    <p>{{ t('ai_saved_sub') }}</p>
+  </div>
+</section>
+
+<section class="container" style="padding:32px 24px 64px;">
+  <h2 style="font-family:var(--font-serif);">Saved Design Collections ({{ designs|length }} / {{ active_plan.saved_design_limit }})</h2>
+  {% if designs %}
+    <div class="tiers-grid" style="grid-template-columns:repeat(auto-fit,minmax(310px,1fr));margin-bottom:42px;">
+      {% for d in designs %}
+        <article class="panel-card" style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="product-category">{{ d.design_type|replace('_', ' ')|title }}</span>
+            <span style="font-size:0.8rem;color:var(--text-muted);">{{ d.created_at[:10] }}</span>
+          </div>
+          <h3 style="font-family:var(--font-serif);margin:0;">{{ d.title }}</h3>
+          <p style="margin:0;font-size:0.88rem;color:var(--text-secondary);">
+            Room: {{ d.room_type or 'Custom' }} · Total: <strong>{{ d.total_cost|currency }}</strong>
+          </p>
+          <ul class="reason-list">
+            {% for p in d.payload.products or [] %}
+              <li><a href="{{ url_for('products.product_detail', slug=p.slug) }}" style="color:var(--accent);">{{ p.name }}</a> ({{ p.price|currency }})</li>
+            {% endfor %}
+          </ul>
+          <div style="display:flex;gap:8px;margin-top:auto;">
+            {% if d.payload.products %}
+              <form action="{{ url_for('cart.add_collection_to_cart') }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <input type="hidden" name="product_ids" value="{{ d.payload.products|map(attribute='product_id')|join(',') }}" />
+                <button type="submit" class="btn btn-primary btn-sm">Add Suite to Cart</button>
+              </form>
+            {% endif %}
+            <form action="{{ url_for('ai.delete_design', design_id=d.design_id) }}" method="POST">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <button type="submit" class="btn btn-outline btn-sm">{{ t('cart_remove') }}</button>
+            </form>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state" style="margin-bottom:36px;">
+      <p style="color:var(--text-muted);margin:0 0 12px;">No saved room collections yet.</p>
+      <a href="{{ url_for('ai.complete_my_room') }}" class="btn btn-primary btn-sm">Try Complete My Room</a>
+    </div>
+  {% endif %}
+
+  <h2 style="font-family:var(--font-serif);">Saved Room Previews ({{ previews|length }} / {{ active_plan.ai_preview_limit }})</h2>
+  {% if previews %}
+    <div class="tiers-grid" style="grid-template-columns:repeat(auto-fit,minmax(310px,1fr));">
+      {% for pr in previews %}
+        <article class="panel-card" style="display:flex;flex-direction:column;gap:10px;">
+          <img src="{{ url_for('main.serve_private_preview', preview_id=pr.preview_id) }}" alt="Room preview {{ pr.preview_id }}" style="width:100%;border-radius:10px;border:1px solid var(--border);" />
+          <strong>{{ pr.product_name or pr.product_id }}</strong>
+          <p style="margin:0;font-size:0.84rem;color:var(--text-muted);">Placement: {{ pr.placement }} · {{ pr.created_at[:10] }}</p>
+          <form action="{{ url_for('ai.delete_preview', preview_id=pr.preview_id) }}" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <button type="submit" class="btn btn-outline btn-sm">{{ t('cart_remove') }}</button>
+          </form>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <p style="color:var(--text-muted);margin:0 0 12px;">No saved room previews yet.</p>
+      <a href="{{ url_for('ai.ai_room_preview') }}" class="btn btn-primary btn-sm">Generate AI Room Preview</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

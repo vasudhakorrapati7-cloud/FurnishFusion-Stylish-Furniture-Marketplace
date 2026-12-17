@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Shopping Cart — FurnishFusion{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <span class="eyebrow">{{ t('cart_eyebrow') }}</span>
+    <h1>{{ t('cart_title') }}</h1>
+    <p>{{ t('cart_sub') }}</p>
+  </div>
+</section>
+
+<section class="container">
+  {% if cart_items %}
+    <div class="two-col-layout">
+      <div class="panel-card">
+        {% for item in cart_items %}
+          <div class="cart-row">
+            <a href="{{ url_for('products.product_detail', slug=item.slug) }}" class="cart-thumb">
+              <img src="{{ media_url(item.image_key) }}" alt="{{ item.name }}" />
+            </a>
+
+            <div>
+              <span class="product-category">{{ item.category|t_cat }}</span>
+              <h3 style="margin:4px 0;font-family:var(--font-serif);font-size:1.3rem;">
+                <a href="{{ url_for('products.product_detail', slug=item.slug) }}">{{ item.name|t_prod_name }}</a>
+              </h3>
+              <p style="margin:0;color:var(--text-muted);font-size:0.86rem;">
+                {{ t('cart_item_finish') }}: <strong>{{ item.selected_finish }}</strong> · {{ t('dimensions') }}: {{ item.dimensions }} · {{ t('stock_label') }}: {{ item.stock_qty }}
+              </p>
+              <p style="margin:6px 0 0;font-weight:600;">{{ item.price|currency }} {{ t('cart_each') }}</p>
+            </div>
+
+            <div class="cart-row-actions" style="display:flex;flex-direction:column;align-items:flex-end;gap:10px;">
+              <strong style="font-size:1.1rem;">{{ item.line_total|currency }}</strong>
+              <form action="{{ url_for('cart.update_cart_item') }}" method="POST" style="display:flex;align-items:center;gap:6px;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <input type="hidden" name="cart_item_id" value="{{ item.cart_item_id }}" />
+                <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ [item.stock_qty, 1]|max }}" class="input-control" style="width:68px;padding:6px 8px;" aria-label="{{ t('qty_label') }} {{ item.name|t_prod_name }}" />
+                <button type="submit" class="btn btn-outline btn-sm">{{ t('cart_update') }}</button>
+              </form>
+              <form action="{{ url_for('cart.remove_cart_item') }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <input type="hidden" name="cart_item_id" value="{{ item.cart_item_id }}" />
+                <button type="submit" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:0.84rem;text-decoration:underline;">{{ t('cart_remove') }}</button>
+              </form>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      <aside class="panel-card">
+        <h2 style="font-family:var(--font-serif);margin-top:0;">{{ t('order_summary') }}</h2>
+        <div class="summary-row">
+          <span>{{ t('active_membership_label') }}</span>
+          <strong>{{ totals.tier_name|tr }}</strong>
+        </div>
+        <div class="summary-row">
+          <span>{{ t('subtotal') }}</span>
+          <span>{{ totals.subtotal|currency }}</span>
+        </div>
+        {% if totals.discount_amount > 0 %}
+          <div class="summary-row" style="color:var(--sage);">
+            <span>{{ t('member_discount') }} ({{ (totals.discount_rate * 100)|int }}%)</span>
+            <span>-{{ totals.discount_amount|currency }}</span>
+          </div>
+        {% endif %}
+        <div class="summary-row">
+          <span>{{ t('gst') }}</span>
+          <span>{{ totals.tax_amount|currency }}</span>
+        </div>
+        <div class="summary-row">
+          <span>{{ t('delivery') }}</span>
+          <span>{{ t('complimentary') if totals.shipping_fee == 0 else totals.shipping_fee|currency }}</span>
+        </div>
+        <div class="summary-row summary-total">
+          <span>{{ t('estimated_total') }}</span>
+          <span>{{ totals.total|currency }}</span>
+        </div>
+
+        <a href="{{ url_for('orders.checkout') }}" class="btn btn-primary btn-block" style="margin-top:18px;">
+          {{ t('cart_proceed_checkout') }}
+        </a>
+        <a href="{{ url_for('products.shop') }}" class="btn btn-outline btn-block" style="margin-top:10px;">
+          {{ t('continue_shopping') }}
+        </a>
+      </aside>
+    </div>
+  {% else %}
+    <div class="empty-state" style="margin:40px 0 64px;">
+      <h2 style="font-family:var(--font-serif);margin-top:0;">{{ t('cart_empty_title') }}</h2>
+      <p style="color:var(--text-muted);">{{ t('cart_empty_desc') }}</p>
+      <a href="{{ url_for('products.shop') }}" class="btn btn-primary" style="margin-top:14px;">{{ t('explore_furniture_catalog') }}</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

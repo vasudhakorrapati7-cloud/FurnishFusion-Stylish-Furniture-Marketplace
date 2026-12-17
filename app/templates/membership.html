@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Free &amp; Premium Membership — FurnishFusion{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <span class="eyebrow">{{ t('mem_eyebrow') }}</span>
+    <h1>{{ t('mem_title_page') }}</h1>
+    <p>{{ t('mem_page_sub') }}</p>
+  </div>
+</section>
+
+<section class="container" style="padding: 36px 24px 64px;">
+  {% if subscription %}
+    <div class="demo-box" style="margin-bottom:26px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;">
+      <div>
+        <strong>{{ t('active_membership_label') }}:</strong> {{ plans[active_tier].name|tr }} ({{ subscription.billing_cycle|title }}) ·
+        <strong>{{ subscription.status|upper }}</strong> ·
+        {{ subscription.start_date[:10] }} → {{ subscription.expiry_date[:10] }}
+      </div>
+      {% if active_tier == 'premium' %}
+        <form action="{{ url_for('main.cancel_membership') }}" method="POST">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <button type="submit" class="btn btn-outline btn-sm">{{ t('mem_cancel_cta') }}</button>
+        </form>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  <div class="tiers-grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
+    {% for plan_id in ['free', 'premium'] %}
+      {% set plan = plans[plan_id] %}
+      <article class="tier-card {% if plan.id == 'premium' %}featured-tier{% endif %}">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="eyebrow" style="margin-bottom:0;">
+            {{ 'Premium' if plan.id == 'premium' else t('mem_essential_badge') }}
+          </span>
+          {% if active_tier == plan.id %}
+            <span style="background:var(--sage-soft);color:#29412F;padding:4px 10px;border-radius:999px;font-size:0.75rem;font-weight:700;">{{ t('mem_current_plan') }}</span>
+          {% endif %}
+        </div>
+
+        <h2 style="font-family:var(--font-serif);font-size:2rem;margin:10px 0 4px;">{{ plan.name|tr }}</h2>
+        <p style="color:var(--text-muted);font-size:0.9rem;margin:0 0 12px;">{{ plan.tagline|tr }}</p>
+
+        <div class="tier-price">
+          {% if plan.price_monthly == 0 %}
+            {{ 'Free'|tr }}
+          {% else %}
+            {{ plan.price_monthly|currency }}<span>{{ t('mem_per_month') }}</span>
+            <div style="font-size:0.9rem;font-family:var(--font-sans);color:var(--text-muted);font-weight:500;">
+              {{ plan.price_annual|currency }}{{ t('mem_per_year') }}
+            </div>
+          {% endif %}
+        </div>
+
+        <ul class="tier-perks">
+          {% for feat in plan.features %}
+            <li>{{ feat|tr }}</li>
+          {% endfor %}
+        </ul>
+
+        {% if plan.id == 'free' %}
+          <form action="{{ url_for('main.select_membership') }}" method="POST" style="margin-top:auto;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <input type="hidden" name="tier_id" value="free" />
+            <input type="hidden" name="billing_cycle" value="monthly" />
+            <button type="submit" class="btn {% if active_tier == 'free' %}btn-outline{% else %}btn-primary{% endif %} btn-block">
+              {{ t('mem_free_cta') }}
+            </button>
+          </form>
+        {% else %}
+          <form action="{{ url_for('main.select_membership') }}" method="POST" style="margin-top:auto;display:flex;flex-direction:column;gap:10px;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <input type="hidden" name="tier_id" value="premium" />
+            <div class="field-group">
+              <label for="billing_cycle">{{ t('nav_membership') }}</label>
+              <select id="billing_cycle" name="billing_cycle" class="input-control">
+                <option value="monthly">{{ plan.price_monthly|currency }} {{ t('mem_per_month') }}</option>
+                <option value="annual">{{ plan.price_annual|currency }} {{ t('mem_per_year') }}</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-accent btn-block">
+              {{ t('mem_monthly_cta') }}
+            </button>
+          </form>
+        {% endif %}
+      </article>
+    {% endfor %}
+  </div>
+
+  <div class="panel-card" style="margin-top:28px;">
+    <h3 style="font-family:var(--font-serif);margin-top:0;">{{ t('mem_your_usage') }}</h3>
+    <p style="margin:0;color:var(--text-secondary);">
+      {{ t('mem_ai_previews_used') }}: <strong>{{ preview_count }} / {{ plans[active_tier].ai_preview_limit }}</strong> ·
+      {{ t('mem_saved_designs_used') }}: <strong>{{ design_count }} / {{ plans[active_tier].saved_design_limit }}</strong> ·
+      <strong>{{ t('mem_essential_badge') }}</strong>
+    </p>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Create Account — FurnishFusion{% endblock %}
+
+{% block content %}
+<section class="auth-wrapper">
+  <div class="auth-card">
+    <div class="auth-brand-header">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <rect x="3" y="4" width="18" height="16" rx="3" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M7 15V10.5C7 9.67 7.67 9 8.5 9H15.5C16.33 9 17 9.67 17 10.5V15" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M5.5 15H18.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="brand-text" style="font-size:1.55rem;">Furnish<span>Fusion</span></span>
+    </div>
+
+    <span class="eyebrow">{{ t('nav_create_account') }}</span>
+    <h1>{{ t('register_title') }}</h1>
+    <p style="color:var(--text-muted);margin:0;">{{ t('register_sub') }}</p>
+
+    <form action="{{ url_for('auth.register') }}" method="POST" class="form-stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <input type="hidden" name="next" value="{{ next_url|default('') }}" />
+
+      <div class="field-group">
+        <label for="full_name">{{ t('full_name') }}</label>
+        <input type="text" id="full_name" name="full_name" class="input-control" value="{{ full_name }}" required autocomplete="name" placeholder="Aarav Sharma" />
+      </div>
+
+      <div class="field-group">
+        <label for="email">{{ t('email_address') }}</label>
+        <input type="email" id="email" name="email" class="input-control" value="{{ email }}" required autocomplete="email" placeholder="aarav@example.com" />
+      </div>
+
+      <div class="field-group">
+        <label for="phone">{{ t('phone_optional') }}</label>
+        <input type="tel" id="phone" name="phone" class="input-control" value="{{ phone|default('') }}" autocomplete="tel" placeholder="+91 98765 43210" />
+      </div>
+
+      <div class="field-group">
+        <label for="password">{{ t('password_min6') }}</label>
+        <div class="password-field-wrap">
+          <input type="password" id="password" name="password" class="input-control" minlength="6" required autocomplete="new-password" placeholder="••••••" />
+          <button type="button" class="password-toggle-btn" data-toggle-password="password" aria-label="Show or hide password" aria-pressed="false">{{ t('show_pw') }}</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="confirm_password">{{ t('confirm_password') }}</label>
+        <div class="password-field-wrap">
+          <input type="password" id="confirm_password" name="confirm_password" class="input-control" minlength="6" required autocomplete="new-password" placeholder="••••••" />
+          <button type="button" class="password-toggle-btn" data-toggle-password="confirm_password" aria-label="Show or hide confirm password" aria-pressed="false">{{ t('show_pw') }}</button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">{{ t('nav_create_account') }}</button>
+    </form>
+
+    <p style="margin:20px 0 0;text-align:center;font-size:0.9rem;color:var(--text-muted);">
+      {{ t('already_account') }}
+      <a href="{{ url_for('auth.login', next=next_url|default('')) }}" style="color:var(--accent);font-weight:600;">{{ t('nav_sign_in') }}</a>
+    </p>
+  </div>
+</section>
+{% endblock %}

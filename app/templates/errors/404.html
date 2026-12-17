@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Page Not Found — FurnishFusion{% endblock %}
+
+{% block content %}
+<section class="container" style="padding:72px 24px;">
+  <div class="empty-state" style="max-width:560px;margin:0 auto;">
+    <span class="eyebrow">404</span>
+    <h1 style="font-family:var(--font-serif);margin:6px 0 12px;">{{ t('page_not_found') }}</h1>
+    <p style="color:var(--text-muted);">The furniture page or collection you requested is unavailable or moved.</p>
+    <div style="display:flex;gap:12px;justify-content:center;margin-top:20px;">
+      <a href="{{ url_for('products.home') }}" class="btn btn-primary">{{ t('return_home') }}</a>
+      <a href="{{ url_for('products.shop') }}" class="btn btn-outline">{{ t('nav_shop') }}</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

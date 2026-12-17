@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Track Orders — FurnishFusion{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;">
+    <div>
+      <span class="eyebrow">{{ t('account_track') }}</span>
+      <h1>{{ t('track_orders_title') }}</h1>
+      <p>{{ t('track_orders_sub') }}</p>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <a href="{{ url_for('orders.order_history') }}" class="btn btn-outline btn-sm">{{ t('nav_orders') }}</a>
+      <a href="{{ url_for('products.shop') }}" class="btn btn-primary btn-sm">{{ t('continue_shopping') }}</a>
+    </div>
+  </div>
+</section>
+
+<section class="container" style="padding:32px 24px 72px;max-width:980px;">
+  <form action="{{ url_for('orders.track_orders') }}" method="GET" class="panel-card" style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-bottom:24px;">
+    <div class="field-group" style="flex:1;min-width:220px;">
+      <label for="trackOrderInput">{{ t('track_by_order_num') }}</label>
+      <input type="text" id="trackOrderInput" name="order_number" class="input-control" value="{{ lookup_number }}" placeholder="e.g. FF-8A1B2C3D" />
+    </div>
+    <button type="submit" class="btn btn-primary btn-sm">{{ t('track_order') }}</button>
+    {% if lookup_number %}
+      <a href="{{ url_for('orders.track_orders') }}" class="btn btn-outline btn-sm">{{ t('all_orders') }}</a>
+    {% endif %}
+  </form>
+
+  {% set list_to_show = [matched_order] if matched_order else orders %}
+  {% if list_to_show %}
+    <div style="display:flex;flex-direction:column;gap:20px;">
+      {% for order in list_to_show %}
+        <div class="panel-card">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+            <div>
+              <strong style="font-size:1.15rem;">{{ order.order_number }}</strong>
+              <span style="color:var(--text-muted);font-size:0.84rem;margin-left:8px;">{{ order.created_at[:10] }} &middot; {{ order.payment_method|tr }}</span>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span class="order-status-pill status-{{ order.status|lower }}">{{ t('status_' + order.status) }}</span>
+              <a href="{{ url_for('orders.order_detail', order_number=order.order_number) }}" class="btn btn-outline btn-sm">{{ t('view_order_details') }} &rarr;</a>
+            </div>
+          </div>
+
+          {% set current_idx = timeline_steps.index(order.status) if order.status in timeline_steps else -1 %}
+          <div class="order-tracker" style="margin-bottom:14px;">
+            {% if order.status == 'Cancelled' %}
+              <div class="tracker-cancelled">{{ t('status_Cancelled') }} · {{ order.refund_status|tr }}</div>
+            {% else %}
+              {% for st in timeline_steps %}
+                <div class="tracker-step {% if loop.index0 <= current_idx %}is-done{% endif %} {% if loop.index0 == current_idx %}is-current{% endif %}">
+                  <span class="tracker-dot">{{ loop.index }}</span>
+                  <span class="tracker-label">{{ t('status_' + st) }}</span>
+                </div>
+              {% endfor %}
+            {% endif %}
+          </div>
+
+          <div style="font-size:0.86rem;color:var(--text-secondary);">
+            {{ t('delivery_address_label') }}: <strong>{{ order.shipping_address }}, {{ order.city }} {{ order.postal_code }}</strong> &middot; {{ t('total_amount_label') }}: <strong>{{ order.total|currency }}</strong>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <h2 style="font-family:var(--font-serif);margin-top:0;">{{ t('empty_orders_title') }}</h2>
+      <p style="color:var(--text-muted);">{{ t('empty_orders_desc') }}</p>
+      <a href="{{ url_for('products.shop') }}" class="btn btn-primary" style="margin-top:12px;">{{ t('nav_shop') }}</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

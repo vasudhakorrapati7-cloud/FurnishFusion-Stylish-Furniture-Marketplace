@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}AI Room Design Preview — FurnishFusion{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <span class="eyebrow">Stage 2 AI Engine Preview</span>
+    <h1>AI Room Design Studio</h1>
+    <p>Explore how FurnishFusion's upcoming AI staging pairs room styles, wood tones, and furniture dimensions. Interactive preview live now; generative room photo staging arrives in Stage 2.</p>
+  </div>
+</section>
+
+<section class="container">
+  <div class="ai-studio-grid">
+    <div class="panel-card">
+      <h2 style="font-family:var(--font-serif);margin-top:0;">Configure Room Brief</h2>
+      <p style="color:var(--text-muted);font-size:0.92rem;">Select your room type and interior palette to preview curated furniture pairings and spatial dimensions.</p>
+
+      <div class="form-stack">
+        <div class="field-group">
+          <label>1. Select Room Type</label>
+          <div class="swatch-row" id="aiRoomSelector">
+            <button type="button" class="swatch-chip active" data-room="Living Room">Living Room</button>
+            <button type="button" class="swatch-chip" data-room="Bedroom">Bedroom</button>
+            <button type="button" class="swatch-chip" data-room="Dining Room">Dining Room</button>
+            <button type="button" class="swatch-chip" data-room="Home Study">Home Study</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>2. Select Timber &amp; Material Palette</label>
+          <div class="swatch-row" id="aiStyleSelector">
+            <button type="button" class="swatch-chip active" data-style="Nordic Minimalist">Nordic Oak &amp; Bouclé</button>
+            <button type="button" class="swatch-chip" data-style="Japandi">Japandi Walnut</button>
+            <button type="button" class="swatch-chip" data-style="Sculptural Luxury">Travertine &amp; Ash</button>
+          </div>
+        </div>
+
+        <div class="demo-box">
+          <strong>Stage 2 Roadmap:</strong> Upload a photo of your empty room to AWS S3 and let our generative layout model place scale-accurate sofas, beds, wardrobes, and tables automatically.
+        </div>
+
+        <a href="{{ url_for('products.shop') }}" class="btn btn-primary">Shop All Matching Furniture</a>
+      </div>
+    </div>
+
+    <div class="room-canvas">
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <span class="eyebrow" style="margin:0;" id="aiPreviewLabel">Living Room · Nordic Oak &amp; Bouclé</span>
+          <span style="background:#FFFFFF;padding:4px 12px;border-radius:999px;font-size:0.78rem;font-weight:600;border:1px solid var(--border);">Preview Mode</span>
+        </div>
+        <img src="{{ media_url('images/ai-studio-preview.jpg') }}" alt="AI Room Design furniture placement preview" style="border-radius:14px;background:#FFFFFF;padding:12px;border:1px solid var(--border);" />
+      </div>
+
+      <div style="margin-top:20px;">
+        <h3 style="font-family:var(--font-serif);margin:0 0 10px;font-size:1.35rem;">Recommended Furniture Anchors</h3>
+        <div id="aiRecommendations" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
+          {% for p in curated_products[:3] %}
+            <a href="{{ url_for('products.product_detail', slug=p.slug) }}" style="background:#FFFFFF;border:1px solid var(--border);border-radius:12px;padding:12px;display:block;">
+              <span style="font-size:0.72rem;font-weight:700;color:var(--accent);text-transform:uppercase;">{{ p.category }}</span>
+              <strong style="display:block;font-size:0.92rem;margin:4px 0;">{{ p.name }}</strong>
+              <span style="font-size:0.8rem;color:var(--text-muted);">{{ p.dimensions }} · {{ p.price|currency }}</span>
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

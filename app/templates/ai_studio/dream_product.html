@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}My Dream Product — FurnishFusion{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <span class="eyebrow">AI · {{ t('promo_02_tag') }}</span>
+    <h1>{{ t('nav_dream') }}</h1>
+    <p>{{ t('ai_dream_sub') }}</p>
+  </div>
+</section>
+
+<section class="container" style="padding:28px 24px 64px;">
+  <div class="ai-status-banner {{ 'ai-connected' if ai_status.configured else 'ai-local' }}">
+    <strong>AI Vision Status:</strong> {{ ai_status.message }}
+  </div>
+
+  <div class="two-col-layout" style="padding:0;">
+    <form method="POST" enctype="multipart/form-data" class="panel-card form-stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <h2 style="font-family:var(--font-serif);margin-top:0;">Upload Reference Furniture Photo</h2>
+
+      <div class="field-group">
+        <label for="reference_image">Reference Image (PNG, JPG, WebP — Private Upload)</label>
+        <input type="file" id="reference_image" name="reference_image" accept=".png,.jpg,.jpeg,.webp" required class="input-control" data-sample-rgb="dreamClientRgb" />
+        <input type="hidden" id="dreamClientRgb" name="client_rgb" value="" />
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="field-group">
+          <label for="brand">Brand (Optional)</label>
+          <input type="text" id="brand" name="brand" class="input-control" value="{{ form_data.brand }}" placeholder="e.g. NordicForm Studio" />
+        </div>
+        <div class="field-group">
+          <label for="model">Model / Keywords (Optional)</label>
+          <input type="text" id="model" name="model" class="input-control" value="{{ form_data.model }}" placeholder="e.g. Oslo Cloud" />
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="field-group">
+          <label for="category">{{ t('filter_category') }}</label>
+          <select id="category" name="category" class="input-control">
+            <option value="All">{{ t('all_categories') }}</option>
+            {% for cat in furniture_categories %}
+              <option value="{{ cat }}" {% if form_data.category == cat %}selected{% endif %}>{{ cat|t_cat }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="budget">{{ t('filter_max_price') }}</label>
+          <input type="number" id="budget" name="budget" min="0" step="1000" class="input-control" value="{{ form_data.budget }}" placeholder="100000" />
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="field-group">
+          <label for="color">{{ t('filter_colour') }}</label>
+          <select id="color" name="color" class="input-control">
+            <option value="">{{ t('all_colours') }}</option>
+            {% for c in colors %}
+              <option value="{{ c }}" {% if form_data.color == c %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="material">{{ t('filter_material') }}</label>
+          <select id="material" name="material" class="input-control">
+            <option value="">{{ t('all_materials') }}</option>
+            {% for m in materials %}
+              <option value="{{ m }}" {% if form_data.material == m %}selected{% endif %}>{{ m }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">{{ t('promo_02_link') }}</button>
+    </form>
+
+    <div class="panel-card">
+      <h2 style="font-family:var(--font-serif);margin-top:0;">Catalog Comparison Results</h2>
+      {% if uploaded_record %}
+        <div style="display:flex;gap:14px;align-items:center;margin-bottom:16px;">
+          <img src="{{ url_for('main.serve_private_upload', file_id=uploaded_record.file_id) }}" alt="Uploaded furniture reference" style="width:110px;height:88px;border-radius:10px;object-fit:cover;border:1px solid var(--border);" />
+          {% if result %}
+            <div style="font-size:0.86rem;color:var(--text-secondary);">
+              <strong>Uploaded Image Analysis:</strong><br />
+              Detected tone: {{ result.image_summary.estimated_tone }}<br />
+              {% if result.image_summary.width_px %}Resolution: {{ result.image_summary.width_px }} &times; {{ result.image_summary.height_px }} px{% endif %}
+            </div>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      {% if result %}
+        <div class="demo-box" style="margin-bottom:16px;">
+          {{ result.honesty_note }}
+        </div>
+
+        {% if result.exact_matches %}
+          <h3 style="font-family:var(--font-serif);color:var(--sage);">Verified Exact Match</h3>
+          {% for item in result.exact_matches %}
+            {% set p = item.product %}
+            <div class="ai-result-card" style="border-color:var(--sage);margin-bottom:14px;">
+              <img src="{{ media_url(p.image_key) }}" alt="{{ p.name }}" class="ai-result-thumb" />
+              <div style="flex:1;">
+                <div style="display:flex;justify-content:space-between;gap:8px;">
+                  <strong>{{ p.name }}</strong>
+                  <span class="fit-badge fit-ok">{{ item.similarity_score }}% Match</span>
+                </div>
+                <p style="margin:4px 0;font-size:0.85rem;color:var(--text-muted);">{{ p.brand }} · {{ p.dimensions }} · {{ p.material }} · {{ p.price|currency }}</p>
+                <ul class="reason-list">{% for e in item.evidence %}<li>{{ e }}</li>{% endfor %}</ul>
+                <a href="{{ url_for('products.product_detail', slug=p.slug) }}" class="btn btn-primary btn-sm" style="margin-top:8px;">View Piece</a>
+              </div>
+            </div>
+          {% endfor %}
+        {% endif %}
+
+        <h3 style="font-family:var(--font-serif);">Visually &amp; Specification Similar Furniture</h3>
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          {% for item in result.similar_matches %}
+            {% set p = item.product %}
+            <div class="ai-result-card">
+              <img src="{{ media_url(p.image_key) }}" alt="{{ p.name }}" class="ai-result-thumb" />
+              <div style="flex:1;">
+                <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                  <a href="{{ url_for('products.product_detail', slug=p.slug) }}" style="font-weight:700;">{{ p.name|t_prod_name }}</a>
+                  <span class="fit-badge fit-info">{{ item.similarity_score }}% Similarity</span>
+                </div>
+                <p style="margin:4px 0;font-size:0.85rem;color:var(--text-muted);">{{ p.brand }} · {{ p.dimensions }} · {{ p.material }} · <strong>{{ p.price|currency }}</strong></p>
+                <ul class="reason-list">{% for e in item.evidence %}<li>{{ e }}</li>{% endfor %}</ul>
+                <form action="{{ url_for('cart.add_to_cart') }}" method="POST" class="add-to-cart-form" style="margin-top:8px;display:flex;gap:8px;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                  <input type="hidden" name="product_id" value="{{ p.product_id }}" />
+                  <button type="submit" class="btn btn-primary btn-sm">{{ t('add_to_cart') }}</button>
+                  <a href="{{ url_for('products.product_detail', slug=p.slug) }}" class="btn btn-outline btn-sm">{{ t('view_details') }}</a>
+                </form>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p style="color:var(--text-muted);">Upload a reference furniture photo on the left to compare against our 30 catalog pieces.</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}
